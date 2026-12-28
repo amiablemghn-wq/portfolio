@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>포트폴리오 시안 3종</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="common/common.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;800&display=swap');
+body{background:#e4e7ec;color:#1b2130;font-family:'Gothic A1',sans-serif;font-weight:500}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,2vw,32px);align-content:center;min-height:100vh;padding:clamp(20px,4vw,64px)}
+.plan{display:block}
+.plan img{width:100%;aspect-ratio:4/3;object-fit:cover;transition:transform .4s}
+.plan:hover img{transform:translateY(-10px)}
+.plan .tit{margin-top:22px;font-size:clamp(24px,2vw,34px);font-weight:800;letter-spacing:-.04em}
+.plan .desc{margin-top:10px;font-size:16px;line-height:1.65}
+@media (max-width:767px){.plans{grid-template-columns:1fr;gap:40px}}
+</style>
+</head>
+<body>
+<main class="plans">
+	<a class="plan" href="01_building/index.html">
+		<img src="common/thumb/01.jpg" alt="잔디 위에 선 흰색 모던 건물 모형">
+		<h2 class="tit">01 건물</h2>
+		<p class="desc">창문 하나가 작업 하나입니다. 스크롤하면 층을 오르고, 도착한 층의 창문이 열립니다.</p>
+	</a>
+	<a class="plan" href="02_fall/index.html">
+		<img src="common/thumb/02.jpg" alt="작업 화면이 종이처럼 떠 있는 하늘">
+		<h2 class="tit">02 연도 낙하</h2>
+		<p class="desc">2026년에서 2021년까지 떨어지며 작업물을 지나갑니다.</p>
+	</a>
+	<a class="plan" href="03_pond/index.html">
+		<img src="common/thumb/03.jpg" alt="분홍 연못에 떠 있는 고무 오리">
+		<h2 class="tit">03 작업 연못</h2>
+		<p class="desc">작업 화면이 물에 떠 있습니다. 물을 누르면 빵이 떨어지고 오리가 먹으러 옵니다.</p>
+	</a>
+</main>
+</body>
+</html>

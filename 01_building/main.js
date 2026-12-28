@@ -207,16 +207,16 @@
   sign.width = 512; sign.height = 128;
   const signMap = new THREE.CanvasTexture(sign);
   signMap.colorSpace = THREE.SRGBColorSpace;
-  const board = new THREE.Mesh(new THREE.PlaneGeometry(1.4, .35), new THREE.MeshBasicMaterial({ map: signMap, transparent: true, toneMapped: false }));
+  const board = new THREE.Mesh(new THREE.PlaneGeometry(1.64, .41), new THREE.MeshBasicMaterial({ map: signMap, transparent: true, toneMapped: false }));
   board.position.set(.02, 1.8, 1.5);
   porch.add(board);
-  document.fonts.load('80px Jua', '소혜빌딩').then(() => {
+  document.fonts.load('80px Jua', 'Project Building').then(() => {
     const c = sign.getContext('2d');
-    c.font = '92px Jua';
+    c.font = '66px Jua';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillStyle = '#c4714a';
-    c.fillText('소혜빌딩', 256, 68);
+    c.fillText('Project Building', 256, 68, 490);
     signMap.needsUpdate = true;
   });
 
