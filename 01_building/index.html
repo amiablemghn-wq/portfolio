@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 01 건물 | 김소혜 포트폴리오</title>
+<link rel="stylesheet" href="../common/common.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas class="scene" aria-label="작업한 웹사이트를 창문으로 쌓은 건물 모형"></canvas>
+
+<main class="floors">
+	<section class="floor">
+		<h1 class="tit">지금까지 <br>웹사이트 <span class="total"></span>채를<br>지었습니다</h1>
+		<p class="desc">창문 하나가 사이트 하나이고, 불 켜진 창은 지금도 열려 있는 곳입니다.</p>
+	</section>
+	<section class="floor" data-year="0">
+		<h2 class="tit">2021–2022</h2>
+		<p class="desc"><b class="num"></b> 웹에이전시에서 신규 구축과 리뉴얼, 유지보수를 맡았습니다.</p>
+	</section>
+	<section class="floor" data-year="1">
+		<h2 class="tit">2023–2024</h2>
+		<p class="desc"><b class="num"></b> 플랫폼 서비스와 관리자 페이지, 대시보드를 만들었습니다.</p>
+	</section>
+	<section class="floor" data-year="2">
+		<h2 class="tit">2025–2026</h2>
+		<p class="desc"><b class="num"></b> 분양 사이트와 카페24 쇼핑몰, 그누보드 사이트를 만들었습니다.</p>
+	</section>
+</main>
+
+<div class="lift" aria-label="층 이동">
+	<span class="car"></span>
+	<button type="button" data-go="3">2025–2026</button>
+	<button type="button" data-go="2">2023–2024</button>
+	<button type="button" data-go="1">2021–2022</button>
+	<button type="button" data-go="0">전체</button>
+</div>
+<button class="sun" type="button" aria-label="밤으로 보기" title="밤으로 보기">
+	<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 0 1 9.4 4a.7.7 0 0 0-.9-.9 9.2 9.2 0 1 0 12.4 12.4.7.7 0 0 0-.9-.9z"/></svg>
+	<svg class="day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.8"/><path d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.1 5.1l1.5 1.5M17.4 17.4l1.5 1.5M5.1 18.9l1.5-1.5M17.4 6.6l1.5-1.5"/></svg>
+</button>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="../common/gsap.min.js"></script>
+<script src="../common/clay.js"></script>
+<script src="../common/projects.js"></script>
+<script src="../common/ui.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
