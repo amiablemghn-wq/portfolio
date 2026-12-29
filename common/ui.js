@@ -1,13 +1,5 @@
-// 시안 전환, 커서 이름표, 작업 보기
+// 커서 이름표, 작업 보기
 (() => {
-  const here = location.pathname;
-  const nav = document.createElement('nav');
-  nav.className = 'switch';
-  nav.innerHTML = [['01_building', '01 건물'], ['02_fall', '02 연도 낙하'], ['03_pond', '03 작업 연못']]
-    .map(([dir, label]) => `<a href="../${dir}/index.html"${here.includes(dir) ? ' class="on" aria-current="page"' : ''}>${label}</a>`).join('');
-  document.body.append(nav);
-  document.head.insertAdjacentHTML('beforeend', '<link rel="icon" href="data:,">');
-
   const tip = document.createElement('div');
   tip.className = 'tip';
   document.body.append(tip);

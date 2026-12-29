@@ -9,9 +9,7 @@ body.night{--ink:#fff;--bg:#2d2a63}
 .scene.point{cursor:pointer}
 
 /* 층별 글 */
-.floors{position:relative;pointer-events:none}
-.floor{display:flex;flex-direction:column;justify-content:center;height:100vh;margin-bottom:40vh;padding:0 0 4vh clamp(24px,6vw,112px)}
-.floor:last-child{margin-bottom:0}
+.floors{position:relative;height:520vh;pointer-events:none}
 .floor .tit{font-family:Jua,sans-serif;font-size:clamp(42px,6vw,104px);font-weight:400;line-height:1.12;letter-spacing:-.02em}
 .floor .desc{width:min(30em,34vw);margin-top:24px;font-size:clamp(16px,1.15vw,20px);line-height:1.7}
 .floor .num{font-weight:700}
@@ -24,7 +22,7 @@ body.night{--ink:#fff;--bg:#2d2a63}
 .lift .car{position:absolute;right:-5px;top:0;width:12px;height:26px;margin-top:9px;border-radius:2px;background:#ffc566}
 
 /* 낮밤 버튼 */
-.sun{position:fixed;right:clamp(16px,3vw,48px);top:24px;z-index:10;width:52px;height:52px;border-radius:50%;background:#fff;transition:transform .25s}
+.sun{position:fixed;right:calc(clamp(16px,3vw,48px) + 64px);top:24px;z-index:10;width:52px;height:52px;border-radius:50%;background:#fff;transition:transform .25s}
 .sun:hover{transform:scale(1.08)}
 .sun svg{position:absolute;inset:13px;width:26px;height:26px;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .25s}
 .sun .moon{fill:#3a3480}
@@ -33,11 +31,12 @@ body.night{--ink:#fff;--bg:#2d2a63}
 .sun.dark .moon{opacity:0;transform:rotate(90deg) scale(.4)}
 
 @media (max-width:767px){
-	.sun{top:16px;width:46px;height:46px}
+	.scene{height:100lvh}
+	.sun{right:70px;top:16px;width:46px;height:46px}
 	.sun svg{inset:11px;width:24px;height:24px}
-	.floor{justify-content:flex-end;padding:0 24px 136px}
-	.floor .desc{width:auto;margin-top:14px}
-	.floors{z-index:1}
+	.floors{z-index:1;height:430lvh}
+	.floor{left:24px;right:24px;top:auto;bottom:132px;transform:none}
+	.floor .desc{width:auto;margin-top:12px}
 	.floors::before{content:'';position:fixed;inset:auto 0 0;z-index:-1;height:56vh;background:linear-gradient(transparent,var(--bg) 46%)}
 	.lift{left:24px;right:24px;top:auto;bottom:72px;grid-auto-flow:column;justify-content:space-between;transform:none}
 	.lift button{order:1;height:40px;padding:0;border:0;font-size:13px}

@@ -1,7 +1,9 @@
+@import url('https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=swap');
+
 /* 기본 */
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{-webkit-font-smoothing:antialiased;word-break:keep-all}
+body{-webkit-font-smoothing:antialiased;word-break:keep-all;isolation:isolate}
 h1,h2,h3,p,ul,ol,figure{margin:0;padding:0}
 ul,ol{list-style:none}
 a{color:inherit;text-decoration:none}
@@ -9,12 +11,52 @@ button{padding:0;border:0;background:none;color:inherit;font:inherit;cursor:poin
 img{display:block;max-width:100%}
 :focus-visible{outline:2px solid currentColor;outline-offset:4px}
 
-/* 시안 전환 */
-.switch{position:fixed;left:50%;bottom:20px;z-index:50;display:flex;gap:4px;padding:4px;border-radius:12px;background:#fff;color:#1b2130;font-size:14px;transform:translateX(-50%)}
-.switch a{padding:9px 16px;border-radius:8px;white-space:nowrap}
+/* 화면 전환 */
+@view-transition{navigation:auto}
+::view-transition{background:#10172b}
+::view-transition-group(*){animation-duration:1s;animation-timing-function:cubic-bezier(.76,0,.2,1)}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal;animation:page_out 1s cubic-bezier(.76,0,.2,1) both}
+::view-transition-new(root){animation-name:page_in}
+@keyframes page_out{to{transform:translateY(-16%) scale(.88);filter:brightness(.35)}}
+@keyframes page_in{from{transform:translateY(100%)}}
+
+/* 하단 탭 */
+.switch{position:fixed;left:50%;bottom:20px;z-index:50;width:max-content;padding:4px;border-radius:12px;background:#fff;color:#1b2130;font-size:14px;transform:translateX(-50%);view-transition-name:switch}
+.switch .tabs{position:relative;display:grid;grid-template-columns:repeat(3,1fr);view-transition-name:tabs}
+.switch .pill{position:absolute;left:calc(4px + (100% - 8px) / 3 * var(--at));top:4px;bottom:4px;width:calc((100% - 8px) / 3);border-radius:8px;background:#1b2130;transition:left .4s cubic-bezier(.3,.8,.2,1);view-transition-name:pill}
+.switch a{padding:9px 16px;border-radius:8px;text-align:center;white-space:nowrap}
 .switch a:hover{background:#eceef2}
-.switch .on{background:#1b2130;color:#fff}
-.switch .on:hover{background:#1b2130}
+.switch .on,.switch .on:hover{background:none;color:#fff}
+
+/* 제자리에서 바뀌는 글 */
+.pin{position:fixed;left:clamp(24px,6vw,112px);top:48%;visibility:hidden;transform:translateY(-50%);transition:visibility 0s .4s}
+.pin.on{visibility:visible;transition:none}
+.pin .ln,.pin .ln > span{display:block}
+.pin .ln{overflow:hidden}
+.pin .ln:focus-within{overflow:visible}
+.pin .ln > span{padding-top:.04em;transform:translateY(102%);transition:transform .3s cubic-bezier(.5,0,.9,.5)}
+.pin.past .ln > span{transform:translateY(-102%)}
+.pin.on .ln > span{transform:none;transition:transform .8s cubic-bezier(.16,.8,.24,1) calc(var(--wait) + var(--i) * .07s)}
+
+/* 메뉴 */
+.menu_btn{position:fixed;right:clamp(16px,3vw,48px);top:24px;z-index:55;width:52px;height:52px;border-radius:50%;background:#fff;color:#2b2558;transition:transform .25s;view-transition-name:menu_btn}
+.menu_btn:hover{transform:scale(1.08)}
+.menu_btn i{position:absolute;left:16px;top:25px;width:20px;height:2.4px;border-radius:2px;background:currentColor;transform:translateY(-3.6px);transition:transform .45s cubic-bezier(.3,1.5,.5,1)}
+.menu_btn i + i{transform:translateY(3.6px)}
+.menu_on .menu_btn i{transform:rotate(45deg)}
+.menu_on .menu_btn i + i{transform:rotate(-45deg)}
+.menu{position:fixed;inset:0;z-index:-1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3vh;padding-left:clamp(24px,6vw,112px);background:#ffcb47;color:#2b2558;visibility:hidden}
+.menu a{display:block;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.menu a:hover{transform:translateX(16px)}
+.menu b{display:block;font-family:'Bagel Fat One',sans-serif;font-size:clamp(64px,8.6vw,150px);font-weight:400;line-height:1.05;letter-spacing:-.02em}
+.menu span{display:block;margin-top:6px;font-size:clamp(16px,1.2vw,20px);font-weight:500;line-height:1.5}
+.menu_in{overflow:hidden}
+.menu_in .menu{visibility:visible}
+.menu_in body > :not(.scene,.menu,.menu_btn){opacity:0!important;visibility:hidden!important}
+.menu_in .pin{visibility:hidden}
+.menu_in .scene{pointer-events:none}
+.scene{transition:transform .8s cubic-bezier(.7,0,.2,1),border-radius .8s}
+.menu_on .scene{border-radius:36px;transform:perspective(1800px) translate3d(30vw,0,0) rotateY(-28deg) scale(.74)}
 
 /* 작업 보기 */
 .viewer{position:fixed;inset:0;z-index:60;display:none;color:#fff;perspective:1600px}
@@ -38,6 +80,15 @@ img{display:block;max-width:100%}
 @media (max-width:767px){
 	.switch{bottom:12px;font-size:13px}
 	.switch a{padding:9px 12px}
+	.menu_btn{top:16px;width:46px;height:46px}
+	.menu_btn i{left:13px;top:22px}
+	.menu{justify-content:flex-start;gap:14px;padding-top:84px}
+	.menu_on .scene{border-radius:44px;transform:perspective(1100px) translate3d(0,42svh,0) rotateX(20deg) scale(.8)}
 	.viewer .screen,.viewer .info{width:calc(100vw - 32px)}
 	.viewer .info{flex-direction:column;align-items:flex-start}
+}
+
+@media (prefers-reduced-motion:reduce){
+	@view-transition{navigation:none}
+	.scene,.pin .ln > span,.pin.on .ln > span{transition:none}
 }

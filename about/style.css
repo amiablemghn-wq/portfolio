@@ -1,0 +1,30 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Jua&display=swap');
+
+body{background:#b5e6cf;color:#17443a;font-family:'IBM Plex Sans KR',sans-serif}
+.scene{display:block;position:fixed;inset:0;width:100%;height:100%}
+.scene.point{cursor:pointer}
+
+.about{position:relative;height:340vh;pointer-events:none}
+.part .tit{font-family:Jua,sans-serif;font-size:clamp(38px,5.2vw,92px);font-weight:400;line-height:1.14;letter-spacing:-.02em}
+.part .desc{width:min(27em,34vw);margin-top:24px;font-size:clamp(16px,1.15vw,20px);line-height:1.7}
+
+/* 해 온 일 */
+.log{display:grid;gap:26px;width:min(27em,34vw);margin-top:32px;font-size:clamp(16px,1.15vw,20px);line-height:1.6}
+.log b{display:block;font-family:Jua,sans-serif;font-size:1.5em;font-weight:400;line-height:1.3}
+
+/* 연락처 */
+.row{margin-top:28px}
+.mail{display:inline-block;padding-bottom:.2em;font-size:clamp(20px,2vw,34px);font-weight:700;letter-spacing:-.01em;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.24em;pointer-events:auto}
+.copy{padding:14px 22px;border-radius:26px;background:#17443a;color:#fff;font-size:16px;font-weight:600;pointer-events:auto}
+.copy:hover{background:#0f3029}
+
+@media (max-width:767px){
+	.scene{position:sticky;inset:auto;top:0;z-index:1;height:46svh}
+	.about{height:auto}
+	.part{position:static;min-height:54svh;padding:20px 24px 56px;visibility:visible;transform:none}
+	.part.pin .ln > span{transform:none}
+	.part .desc,.log{width:auto}
+	.part .desc{margin-top:14px}
+	.log{gap:20px;margin-top:18px}
+	.row{margin-top:20px}
+}

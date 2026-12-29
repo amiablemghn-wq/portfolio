@@ -370,7 +370,10 @@
     state.work = !on;
     if (on) wait = gsap.delayedCall(still ? 0 : hold + sec + .5, () => { state.work = true; });
     gsap.to(state, { night: on ? 1 : 0, duration: still ? 0 : sec, delay: hold, ease: 'power1.inOut', onUpdate: () => { dirty = true; }, overwrite: 'auto' });
-    gsap.delayedCall(still ? 0 : hold + sec * .4, () => document.body.classList.toggle('night', state.dark));
+    const ink = () => document.body.classList.toggle('night', state.dark);
+    if (still || !sec) ink();
+    else gsap.delayedCall(hold + sec * .4, ink);
+    sessionStorage.sky = on ? 'night' : 'day';
     sunBtn.classList.toggle('dark', on);
     sunBtn.title = on ? '낮으로 보기' : '밤으로 보기';
     sunBtn.setAttribute('aria-label', sunBtn.title);
@@ -395,8 +398,11 @@
     camera.lookAt(0, v[0], 0);
   }
 
+  let seen = [];
   function size() {
-    const w = innerWidth, h = innerHeight;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (w === seen[0] && h === seen[1]) return;
+    seen = [w, h];
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     if (mobile()) camera.setViewOffset(w, h, 0, h * .17, w, h);
@@ -416,11 +422,13 @@
     s.querySelector('.num').textContent = `${all.length}채, 그중 ${all.filter((p) => p.open).length}채가 열려 있습니다.`;
   });
 
+  const pin = window.Pin(secs);
+
   // 돌리기, 창문 고르기
   const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
   let drag = null, over = null;
   const pick = (e) => {
-    mouse.set(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2);
+    mouse.set(e.clientX / canvas.clientWidth * 2 - 1, 1 - e.clientY / canvas.clientHeight * 2);
     ray.setFromCamera(mouse, camera);
     const hit = ray.intersectObjects(tower.children, true)[0];
     return hit ? hit.object.userData.glass || null : null;
@@ -448,21 +456,24 @@
     const m = click && pick(e);
     if (!m) return;
     const c = [[-.5, 0], [.5, 0]].map(([x, y]) => m.localToWorld(new THREE.Vector3(x, y, 0)).project(camera));
-    const [l, r] = c.map((v) => ({ x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }));
+    const [l, r] = c.map((v) => ({ x: (v.x + 1) / 2 * canvas.clientWidth, y: (1 - v.y) / 2 * canvas.clientHeight }));
     Viewer.open(m.userData.p, { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2, w: Math.max(20, Math.abs(r.x - l.x)) });
   });
   addEventListener('scroll', () => { hoverTo(null); Tip.hide(); }, { passive: true });
   addEventListener('pointercancel', () => { drag = null; canvas.classList.remove('grab'); });
 
-  // 시작: 층이 쌓이고 해가 진다
+  // 시작: 층이 쌓이고 해가 진다. 다른 탭에서 돌아오면 보던 하늘 그대로
+  const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
+  const sky0 = reload ? '' : sessionStorage.sky;
   state.scroll = target();
-  const from = still || state.scroll > .3 ? 0 : 1;
+  const from = still || sky0 || state.scroll > .3 ? 0 : 1;
   floors.forEach((f, i) => {
     if (!from) return;
     f.g.visible = false;
     gsap.fromTo(f.g.position, { y: f.y + 9 }, { y: f.y, duration: .75, delay: .3 + i * .12, ease: 'power3.in', onStart: () => { f.g.visible = true; } });
   });
-  gsap.delayedCall(from ? 2.4 : 0, () => setNight(true, from ? 3 : 0));
+  if (from) gsap.delayedCall(2.4, () => setNight(true, 3));
+  else setNight(sky0 !== 'day', 0);
 
   let old = -1;
   function frame() {
@@ -471,7 +482,11 @@
     if (!drag) { state.spin *= .94; state.yaw += state.spin; if (Math.abs(target() - state.scroll) > .02) state.yaw *= .97; }
     const now = Math.round(state.scroll);
     car.style.transform = `translateY(${(secs.length - 1 - state.scroll) * 44}px)`;
-    if (now !== old) { old = now; btns.forEach((b) => b.classList.toggle('on', +b.dataset.go === now)); }
+    pin(state.scroll, mobile() ? 0 : 60);
+    if (now !== old) {
+      old = now;
+      btns.forEach((b) => b.classList.toggle('on', +b.dataset.go === now));
+    }
     blinds();
     if (dirty) { dirty = false; light(); }
     if (!still) {
