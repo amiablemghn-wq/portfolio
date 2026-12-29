@@ -67,8 +67,8 @@
   add(desk, ball, white, [.95, 1.86, .74], [0, 0, 0], [.14, .08, .2]);
   add(desk, new THREE.CylinderGeometry(.2, .17, .4, 28), red, [1.75, 2.02, .5]);
   add(desk, new THREE.TorusGeometry(.12, .04, 12, 24), red, [1.97, 2.03, .5]);
-  add(desk, new THREE.CylinderGeometry(.24, .18, .4, 24), white, [-2.15, 2.02, -.4]);
-  [[0, .5, 0, .34], [.2, .36, .1, .24], [-.2, .38, .08, .25]].forEach(([x, y, z, s]) => add(desk, ball, green, [-2.15 + x, 2 + y, -.4 + z], [0, 0, 0], s));
+  add(room, new THREE.CylinderGeometry(.42, .32, .8, 36), white, [2.75, .4, -1.9]);
+  [[0, 1.3, 0, .56], [.36, 1.72, .1, .42], [-.36, 1.8, .05, .44], [.05, 2.2, 0, .38]].forEach(([x, y, z, s]) => add(room, ball, green, [2.75 + x, y, -1.9 + z], [0, 0, 0], s));
   const duck = window.Duck(.3);
   duck.root.position.set(2.05, 1.86, -.45);
   duck.root.rotation.y = -1;
@@ -116,7 +116,7 @@
   }
 
   // 의자에 앉은 사람
-  const { root: me, head, arms } = window.Me();
+  const { root: me, head, arms, mood } = window.Me();
   room.add(me);
 
   // 우편함
@@ -141,12 +141,12 @@
 
   // 카메라: [바라보는 곳 x y z, 보이는 높이, 방향, 올려다보는 정도]
   const VIEW = [
-    [2.4, 1.7, 0, 10.6, .5, .3],
+    [.1, 1.95, 0, 7.6, .5, .26],
     [-1.1, 2.5, -.6, 6.2, .56, .2],
     [7, 1.9, 1.4, 5.4, -.16, .14],
   ];
   const NEAR = [
-    [-.6, 1.9, 0, 6.6, .56, .28],
+    [-.75, 1.95, 0, 5.9, .56, .26],
     [-1.3, 2.7, -.8, 4.2, .56, .2],
     [7.1, 1.9, 1.5, 4.8, -.12, .16],
   ];
@@ -182,16 +182,24 @@
     camera.updateProjectionMatrix();
   }
 
-  // 돌아앉아 손 흔들기
-  function hello(first) {
+  // 첫 화면에서는 이쪽을 보고, 내려가면 돌아앉아 일한다
+  let front;
+  const turn = (to) => gsap.to(state, { turn: to, duration: .9, ease: 'back.inOut(1.2)', overwrite: 'auto' });
+  function sit(on) {
+    if (on === front) return;
+    if (still || front === undefined) state.turn = +on;
+    else turn(+on);
+    front = on;
+  }
+
+  // 손 흔들기
+  function hello(delay = 0) {
     if (state.busy || still) return;
     state.busy = true;
-    const tl = gsap.timeline({ onComplete: () => { state.busy = false; } });
-    if (first) state.turn = 1;
-    else tl.to(state, { turn: 1, duration: .7, ease: 'back.out(1.3)' });
-    tl.to(state, { wave: 1, duration: .35, ease: 'power2.out' }, first ? .5 : '-=.25')
-      .to(state, { wave: 0, duration: .35, ease: 'power2.in' }, '+=1.5')
-      .to(state, { turn: 0, duration: .9, ease: 'back.inOut(1.2)' }, '-=.1');
+    if (!front) turn(1);
+    gsap.timeline({ delay: front ? delay : .5, onComplete: () => { state.busy = false; if (!front) turn(0); } })
+      .to(state, { wave: 1, duration: .35, ease: 'power2.out' })
+      .to(state, { wave: 0, duration: .35, ease: 'power2.in' }, '+=1.5');
   }
 
   // 우편함 열기
@@ -234,11 +242,12 @@
     const { turn, wave } = state, type = 1 - Math.min(1, Math.max(0, turn));
     me.rotation.y = turn * (Math.PI + .5);
     me.position.set(-1.45, 0, .56 + Math.sin(Math.min(1, turn * 1.6) * Math.PI / 2) * .5);
-    head.rotation.set(type * -.06 + Math.sin(t * 1.7) * .03, type * Math.sin(t * .5) * .18, wave * .12);
+    head.rotation.set(type * -.06 + Math.sin(t * 1.7) * .03 - (1 - type) * mouse.sy * .35, type * Math.sin(t * .5) * .18 + (1 - type) * mouse.sx * .7, wave * .12 + (1 - type) * Math.sin(t * .9) * .03);
     arms.forEach((g, i) => {
       const s = i ? 1 : -1, hit = type * Math.sin(t * 13 + i * 2) * .06;
-      g.rotation.set(type * 1.5 + (1 - type) * .25 + hit + (i ? 0 : wave * 2.5), 0, s * (.16 - type * .32) - (i ? 0 : wave * (.42 + Math.sin(t * 11) * .2)));
+      g.rotation.set(type * 1.5 + (1 - type) * .25 + hit + (i ? 0 : wave * 2.35), 0, s * (.16 - type * .32) - (i ? 0 : wave * (1.02 + Math.sin(t * 11) * .2)));
     });
+    mood(t, turn > .4);
     duck.root.rotation.z = Math.sin(t * 2) * .03;
     door.rotation.x = part(0, .45) * 1.95;
     flag.rotation.x = (1 - part(.1, .5)) * Math.PI / 2;
@@ -258,6 +267,7 @@
     mouse.sy += (mouse.y - mouse.sy) * .05;
     if (now - last > 3200 && state.scroll < 1.6 && !document.hidden) next();
     pin(state.scroll, mobile() ? 0 : 60, state.scroll > 1);
+    sit(state.scroll < .4);
     mail(state.scroll > 1.7);
     pose(still ? 0 : now / 1000);
     aim();
@@ -265,6 +275,7 @@
   }
   addEventListener('resize', size);
   size();
-  if (state.scroll < .5) hello(true);
+  sit(state.scroll < .4);
+  if (front) hello(.5);
   frame();
 })();

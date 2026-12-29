@@ -1,7 +1,7 @@
 (() => {
   const canvas = document.querySelector('.scene');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const list = window.PROJECTS;
+  const list = window.PROJECTS, root = document.documentElement;
   const mobile = () => innerWidth < 768;
 
   // 연도별 층 규격: 앞면·옆면 창 수, 유리 높이, 창살 수, 흰 띠 높이
@@ -73,17 +73,17 @@
   blank.needsUpdate = true;
   function glassMat(p, w, h, bars) {
     const mat = new THREE.MeshBasicMaterial({ toneMapped: false, map: blank });
-    const show = { value: 0 }, tint = { value: 1 }, day = { value: 1 };
+    const show = { value: 0 }, tint = { value: 1 }, day = { value: 1 }, on = { value: 1 };
     const size = { value: new THREE.Vector3(w, h, bars) }, crop = { value: Math.min(1, h * 2 / w) };
     if (p.img) {
-      mat.map = loader.load(`../common/shot/s/${p.img}.jpg`, () => { dirty = true; });
+      mat.map = loader.load(`../common/shot/s/${p.img}.jpg`, (map) => { if (room) renderer.initTexture(map); dirty = true; });
       mat.map.colorSpace = THREE.SRGBColorSpace;
       mat.map.anisotropy = 8;
     }
-    mat.userData = { show, tint, day };
+    mat.userData = { show, tint, day, on };
     mat.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uShow: show, uTint: tint, uDay: day, uSize: size, uCrop: crop });
-      s.fragmentShader = 'uniform float uShow, uTint, uDay, uCrop; uniform vec3 uSize;\n' + s.fragmentShader.replace('#include <map_fragment>', `
+      Object.assign(s.uniforms, { uShow: show, uTint: tint, uDay: day, uOn: on, uSize: size, uCrop: crop });
+      s.fragmentShader = 'uniform float uShow, uTint, uDay, uOn, uCrop; uniform vec3 uSize;\n' + s.fragmentShader.replace('#include <map_fragment>', `
         vec2 at = vMapUv * uSize.xy;
         float slant = at.x * .8 + at.y;
         float shine = step(.5, fract(slant * .55)) * step(fract(slant * .55), .68);
@@ -91,7 +91,7 @@
         float cell = abs(fract(vMapUv.x * uSize.z + .5) - .5) / uSize.z * uSize.x;
         float soft = fwidth(at.x);
         float grid = (1. - smoothstep(.012 - soft * .5, .012 + soft * .5, cell)) * step(.04, vMapUv.x) * step(vMapUv.x, .96);
-        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.42, .16, .1), vec3(.62, .27, .15), uDay), grid * .85);
+        diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.42, .16, .1), vec3(.62, .27, .15), uDay) * mix(.12, 1., uOn), grid * .85);
         float edge = uShow * 1.06, open = step(vMapUv.y, edge) * step(.001, uShow), bar = open * step(edge - .06, vMapUv.y);
         diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(map, vec2(vMapUv.x, 1. - (1. - vMapUv.y) * uCrop)).rgb * uTint, open) * (1. - bar * .5);
         diffuseColor.rgb *= 1. - (1. - open * .7) * .42 * smoothstep(uSize.y * .5, 0., uSize.y - at.y);`);
@@ -101,6 +101,10 @@
 
   // 층 쌓기
   const floors = [], panes = [], mark = [];
+  // 인트로 방 전등: 조명 수가 바뀌면 화면이 늦게 떠서 늘 둔다
+  const bulb = new THREE.PointLight(0xfff3e4, 0, 5, 1);
+  scene.add(bulb);
+  let room = null;
   const GROUND = .25;
   let top = GROUND + LOBBY;
 
@@ -127,7 +131,7 @@
 
   // 층 하나: 유리 띠, 구리 창살, 계단실 기둥, 흰 띠
   function shell(g, h, band, copperGeo) {
-    add(g, Clay.box(W - .08, h, D - .08, .01, .05), inside, 0, h / 2, 0);
+    g.userData.core = add(g, Clay.box(W - .08, h, D - .08, .01, .05), inside, 0, h / 2, 0);
     if (copperGeo) add(g, copperGeo, copper, 0, 0, 0);
     [1, -1].forEach((s) => {
       postX.forEach((x) => add(g, Clay.box(.42, h + band + .01, .56, .001, .12), stone, x, (h + band) / 2, s * (D / 2 + .36)));
@@ -295,7 +299,7 @@
   // 구름
   const puff = Clay.merge([[ball, [0, 0, 0], [0, 0, 0], [1, .8, .8]], [ball, [1, -.15, .1], [0, 0, 0], [.75, .6, .65]], [ball, [-1, -.2, 0], [0, 0, 0], [.7, .55, .6]], [ball, [.35, .42, -.1], [0, 0, 0], [.62, .55, .55]]]);
   const cloudMat = Clay.mat(0xffffff, { roughness: .9 });
-  const clouds = [[-5.6, 6.4, -8, 1], [11, 17, -6, 1.3], [9, 7.4, -6, .85], [-9.4, 17, -6, 1]].map(([x, y, z, s]) => {
+  const clouds = [[-3.8, 6.4, -8, 1], [11, 17, -6, 1.3], [9, 7.4, -6, .85], [-9.4, 17, -6, 1]].map(([x, y, z, s]) => {
     const m = add(scene, puff, cloudMat, x, y, z);
     m.scale.setScalar(s);
     m.castShadow = false;
@@ -310,25 +314,28 @@
     open: [new THREE.Color(0x7fa9d2), new THREE.Color(0xffc873)],
     shut: [new THREE.Color(0x4a6590), new THREE.Color(0x3a3266)],
   };
-  const state = { night: 0, dark: false, work: false, scroll: 0, yaw: 0, spin: 0 };
+  const state = { night: 0, dark: false, work: false, scroll: 0, yaw: 0, spin: 0, wake: 1, zoom: 1 };
+  const DARK = new THREE.Color(0x0b0a1c), OFF = new THREE.Color(0x110f26);
+  // 인트로에서 창문마다 불이 켜지는 정도
+  const lit = (m) => m.material.userData.on.value = state.wake < 1 ? smooth(0, .07, state.wake - m.userData.turn * .92) : 1;
   let dirty = true;
 
   function light() {
-    const n = state.night;
-    scene.background.copy(mix(0xbfe4f6, 0x2d2a63, n));
+    const n = state.night, w = state.wake, up = smooth(.1, 1, w);
+    scene.background.copy(mix(0xbfe4f6, 0x2d2a63, n)).lerp(DARK, 1 - up);
     sky.color.copy(mix(0xffffff, 0xcfc4ff, n));
     sky.groundColor.copy(mix(0xffcfa6, 0x6a4a9a, n));
-    sky.intensity = .9 + n * .1;
+    sky.intensity = (.9 + n * .1) * up;
     sun.color.copy(n < .5 ? mix(0xfff1dc, 0xff9a5c, n * 2) : mix(0xff9a5c, 0xe3d6ff, n * 2 - 1));
-    sun.intensity = 2.1 - n * 1.1;
+    sun.intensity = (2.1 - n * 1.1) * up;
     sun.position.set(14 + n * 6, 26 - n * 10, 18 - n * 4);
-    rim.intensity = .9 - n * .3;
-    Clay.mats.forEach((m) => { m.envMapIntensity = .45 - n * .2; });
+    rim.intensity = (.9 - n * .3) * up;
+    Clay.mats.forEach((m) => { m.envMapIntensity = (.45 - n * .2) * (.08 + .92 * up); });
     walls.forEach(([m, day, night]) => m.color.copy(day).lerp(night, n));
-    const glow = smooth(.45, .7, n);
+    const glow = smooth(.45, .7, n) * smooth(.75, 1, w);
     lamps.forEach((l) => { l.intensity = glow * 8; });
-    lobby.forEach((m) => { m.material.color.copy(GLASS.open[0]).lerp(GLASS.open[1], glow); m.material.userData.day.value = 1 - glow; });
-    bulbs.forEach((m) => { m.material.color.set(0xfff6e0).lerp(new THREE.Color(0xffd27a), glow); });
+    lobby.forEach((m) => { m.material.color.copy(GLASS.open[0]).lerp(GLASS.open[1], smooth(.45, .7, n)).lerp(OFF, 1 - lit(m)); m.material.userData.day.value = 1 - n; });
+    bulbs.forEach((m) => { m.material.color.set(0xfff6e0).lerp(new THREE.Color(0xffd27a), glow).lerp(OFF, 1 - smooth(.75, 1, w)); });
     panes.forEach((m) => {
       const { p, order, warm, hover, show } = m.userData;
       const [day, dark] = GLASS[p.open ? 'open' : 'shut'];
@@ -341,6 +348,7 @@
         u.show.value = Math.max(show, hover);
         u.tint.value = .9 + n * .1;
       } else if (hover) m.material.color.lerp(new THREE.Color(0xffffff), hover * .6);
+      if (w < 1) m.material.color.lerp(OFF, 1 - lit(m));
     });
   }
 
@@ -388,16 +396,33 @@
     [mark[2].y, 12.7, .34, .24],
   ];
   const lerp = (a, b, t) => a + (b - a) * t;
+  const eye = new THREE.Vector3();
   function aim() {
     const s = Math.min(VIEW.length - 1.001, Math.max(0, state.scroll)), i = Math.floor(s), t = smooth(0, 1, s - i);
     const v = VIEW[i].map((a, k) => lerp(a, VIEW[i + 1][k], t));
     const wide = mobile() ? 16 / camera.aspect : 15.5 / camera.aspect / .68;
-    const dist = Math.max(v[1], wide * (v[1] < top ? .8 : 1)) / 2 / Math.tan(camera.fov * Math.PI / 360) + 3;
-    const a = v[2] + state.yaw;
-    camera.position.set(Math.sin(a) * dist, v[0] + dist * v[3], Math.cos(a) * dist);
-    camera.lookAt(0, v[0], 0);
+    let dist = Math.max(v[1], wide * (v[1] < top ? .8 : 1)) / 2 / Math.tan(camera.fov * Math.PI / 360) + 3;
+    let a = v[2] + state.yaw, up = v[3], k = 1;
+    const at = new THREE.Vector3(0, v[0], 0);
+    if (state.zoom < 1) {
+      const near = Math.max(2.6, 3.05 / camera.aspect) / 2 / Math.tan(camera.fov * Math.PI / 360), far = dist;
+      dist = near * (far / near) ** state.zoom;
+      k = (dist - near) / (far - near);
+      at.lerp(eye, 1 - k);
+      a = lerp(-.1, a, state.zoom);
+      up = lerp(.02, up, state.zoom);
+    }
+    lens(k);
+    camera.position.set(at.x + Math.sin(a) * dist, at.y + dist * up, at.z + Math.cos(a) * dist);
+    camera.lookAt(at);
   }
 
+  // 장면을 글 옆으로 비켜 놓는 정도
+  function lens(k) {
+    const [w, h] = seen;
+    if (mobile()) camera.setViewOffset(w, h, 0, h * .17 * k, w, h);
+    else camera.setViewOffset(w, h, -w * .145 * k, 0, w, h);
+  }
   let seen = [];
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -405,9 +430,6 @@
     seen = [w, h];
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    if (mobile()) camera.setViewOffset(w, h, 0, h * .17, w, h);
-    else camera.setViewOffset(w, h, -w * .145, 0, w, h);
-    camera.updateProjectionMatrix();
     dirty = true;
   }
 
@@ -462,18 +484,69 @@
   addEventListener('scroll', () => { hoverTo(null); Tip.hide(); }, { passive: true });
   addEventListener('pointercancel', () => { drag = null; canvas.classList.remove('grab'); });
 
-  // 시작: 층이 쌓이고 해가 진다. 다른 탭에서 돌아오면 보던 하늘 그대로
-  const reload = performance.getEntriesByType('navigation')[0]?.type === 'reload';
-  const sky0 = reload ? '' : sessionStorage.sky;
+  // 인트로: 불 켜진 창문 하나에서 뒤로 빠지며 건물이 깨어난다
+  function intro() {
+    const glass = panes.filter((m) => m.userData.p.year === 2)[1], cell = glass.parent, core = cell.parent.userData.core;
+    room = window.Room(glass.scale.x, glass.scale.y, bulb);
+    cell.add(room.root);
+    core.visible = false;
+    glass.material.transparent = true;
+    glass.material.opacity = 0;
+    const loaded = new Promise((ok) => { THREE.DefaultLoadingManager.onLoad = ok; setTimeout(ok, 3000); });
+    scene.updateMatrixWorld(true);
+    glass.getWorldPosition(eye);
+
+    // 가까운 창문부터 켜지는 순서
+    const p = new THREE.Vector3();
+    [...panes, ...lobby].map((m) => [m, m.getWorldPosition(p).distanceTo(eye) + Math.random() * 3.5]).sort((a, b) => a[1] - b[1])
+      .forEach(([m], i, all) => { m.userData.turn = Math.sqrt(i / all.length); });
+    Object.assign(state, { wake: 0, zoom: 0, look: 0, power: 0 });
+
+    const skip = document.createElement('button');
+    skip.className = 'skip';
+    skip.type = 'button';
+    skip.textContent = '건너뛰기';
+    document.body.append(skip);
+    const draw = () => { dirty = true; };
+    const tl = gsap.timeline({ delay: .25, onUpdate: draw });
+    const on = ['pointerdown', 'wheel', 'touchmove', 'keydown'];
+    const fast = (e) => {
+      if (e.type === 'wheel' || e.type === 'touchmove') e.preventDefault();
+      if (tl.time() > .1) tl.timeScale(5);
+    };
+    on.forEach((n) => addEventListener(n, fast, { passive: false }));
+
+    // 작업 이미지를 다 받은 뒤 뒤로 빠진다
+    tl.addPause(1.25, () => loaded.then(() => tl.play()))
+      .to(state, { keyframes: { power: [0, .8, .15, 1, .6, 1] }, duration: .6, ease: 'none' }, 0)
+      .to(state, { look: 1, duration: .45, ease: 'power2.inOut' }, .8)
+      .to(state, { zoom: 1, duration: 3.6, ease: 'power1.inOut' }, 1.3)
+      .to(state, { look: 0, duration: .5, ease: 'power2.inOut' }, 2.1)
+      .to(state, { wake: 1, duration: 2.7, ease: 'none' }, 1.8)
+      .to(skip, { opacity: 0, duration: .3 }, 3.3)
+      .to(glass.material, { opacity: 1, duration: .5 }, 3.7)
+      .add(() => {
+        on.forEach((n) => removeEventListener(n, fast));
+        skip.remove();
+        root.classList.replace('intro', 'intro_end');
+        gsap.delayedCall(1, () => root.classList.remove('intro_end'));
+      }, 4.3)
+      .add(() => {
+        core.visible = true;
+        room.power(0);
+        scene.add(bulb);
+        cell.remove(room.root);
+        room.root.traverse((m) => m.geometry?.dispose());
+        room = null;
+      });
+  }
+
+  // 시작: 다른 탭에서 돌아오면 보던 하늘 그대로
   state.scroll = target();
-  const from = still || sky0 || state.scroll > .3 ? 0 : 1;
-  floors.forEach((f, i) => {
-    if (!from) return;
-    f.g.visible = false;
-    gsap.fromTo(f.g.position, { y: f.y + 9 }, { y: f.y, duration: .75, delay: .3 + i * .12, ease: 'power3.in', onStart: () => { f.g.visible = true; } });
-  });
-  if (from) gsap.delayedCall(2.4, () => setNight(true, 3));
-  else setNight(sky0 !== 'day', 0);
+  const first = root.classList.contains('intro') && !still && state.scroll < .3;
+  setNight(first || sessionStorage.sky !== 'day', 0);
+  if (first) intro();
+  else root.classList.remove('intro');
 
   let old = -1;
   function frame() {
@@ -482,7 +555,7 @@
     if (!drag) { state.spin *= .94; state.yaw += state.spin; if (Math.abs(target() - state.scroll) > .02) state.yaw *= .97; }
     const now = Math.round(state.scroll);
     car.style.transform = `translateY(${(secs.length - 1 - state.scroll) * 44}px)`;
-    pin(state.scroll, mobile() ? 0 : 60);
+    if (!root.classList.contains('intro')) pin(state.scroll, mobile() ? 0 : 60);
     if (now !== old) {
       old = now;
       btns.forEach((b) => b.classList.toggle('on', +b.dataset.go === now));
@@ -492,6 +565,7 @@
     if (!still) {
       const t = performance.now() / 1000;
       walk(t);
+      if (room) { room.pose(t, state.look); room.power(state.power); }
       clouds.forEach((m, i) => { m.position.x = m.userData.x + Math.sin(t * .12 + i * 2) * .9; });
     }
     aim();
@@ -500,5 +574,12 @@
   addEventListener('resize', size);
   size();
   light();
+  if (room) {
+    // 멈칫하지 않게 건물 전체를 미리 한 번 그려 둔다
+    state.zoom = 1;
+    aim();
+    renderer.render(scene, camera);
+    state.zoom = 0;
+  }
   frame();
 })();

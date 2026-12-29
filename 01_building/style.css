@@ -30,6 +30,15 @@ body.night{--ink:#fff;--bg:#2d2a63}
 .sun.dark .day{opacity:1;transform:none}
 .sun.dark .moon{opacity:0;transform:rotate(90deg) scale(.4)}
 
+/* 인트로 */
+.intro body{background:#0b0a1c}
+.intro body > :not(.scene,.skip){opacity:0;visibility:hidden}
+.intro_end body > :not(.scene){animation:appear .9s both}
+@keyframes appear{from{opacity:0}}
+.intro .scene{pointer-events:none}
+.skip{position:fixed;left:50%;bottom:28px;z-index:20;padding:10px 18px;color:#fff;font-size:15px;opacity:.6;transform:translateX(-50%)}
+.skip:hover{opacity:1}
+
 @media (max-width:767px){
 	.scene{height:100lvh}
 	.sun{right:70px;top:16px;width:46px;height:46px}
