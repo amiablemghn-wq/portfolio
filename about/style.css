@@ -20,6 +20,7 @@ body{background:#b5e6cf;color:#17443a;font-family:'IBM Plex Sans KR',sans-serif}
 
 @media (max-width:767px){
 	.scene{position:sticky;inset:auto;top:0;z-index:1;height:46svh}
+	.cue{bottom:28px}
 	.about{height:auto}
 	.part{position:static;min-height:54svh;padding:20px 24px 56px;visibility:visible;transform:none}
 	.part.pin .ln > span{transform:none}

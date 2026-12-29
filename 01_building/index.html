@@ -9,8 +9,8 @@
 if (!sessionStorage.sky || performance.getEntriesByType('navigation')[0]?.type === 'reload') document.documentElement.classList.add('intro');
 addEventListener('error', () => document.documentElement.classList.remove('intro'));
 </script>
-<link rel="stylesheet" href="../common/common.css?ver=20261229">
-<link rel="stylesheet" href="style.css?ver=20261229_2">
+<link rel="stylesheet" href="../common/common.css?ver=20261229_6">
+<link rel="stylesheet" href="style.css?ver=20261229_6">
 </head>
 <body>
 <canvas class="scene" aria-label="작업한 웹사이트를 창문으로 쌓은 건물 모형"></canvas>
@@ -18,19 +18,19 @@ addEventListener('error', () => document.documentElement.classList.remove('intro
 <main class="floors">
 	<section class="floor">
 		<h1 class="tit">지금까지 <br>웹사이트 <span class="total"></span>채를<br>지었습니다</h1>
-		<p class="desc">창문 하나가 사이트 하나이고, 불 켜진 창은 지금도 열려 있는 곳입니다.</p>
+		<p class="desc">창문 하나가 사이트 하나이고,<br>불 켜진 창은 지금도 열려 있는 곳입니다.</p>
 	</section>
 	<section class="floor" data-year="0">
 		<h2 class="tit">2021–2022</h2>
-		<p class="desc"><b class="num"></b> 웹에이전시에서 신규 구축과 리뉴얼, 유지보수를 맡았습니다.</p>
+		<p class="desc"><b class="num"></b><br>웹에이전시에서 신규 구축과 리뉴얼,<br>유지보수를 맡았습니다.</p>
 	</section>
 	<section class="floor" data-year="1">
 		<h2 class="tit">2023–2024</h2>
-		<p class="desc"><b class="num"></b> 플랫폼 서비스와 관리자 페이지, 대시보드를 만들었습니다.</p>
+		<p class="desc"><b class="num"></b><br>플랫폼 서비스와 관리자 페이지,<br>대시보드를 만들었습니다.</p>
 	</section>
 	<section class="floor" data-year="2">
 		<h2 class="tit">2025–2026</h2>
-		<p class="desc"><b class="num"></b> 분양 사이트와 카페24 쇼핑몰, 그누보드 사이트를 만들었습니다.</p>
+		<p class="desc"><b class="num"></b><br>분양 사이트와 카페24 쇼핑몰,<br>그누보드 사이트를 만들었습니다.</p>
 	</section>
 </main>
 
@@ -51,12 +51,13 @@ addEventListener('error', () => document.documentElement.classList.remove('intro
 <script src="../common/clay.js"></script>
 <script src="../common/projects.js"></script>
 <script src="../common/nav.js?ver=20261229"></script>
-<script src="../common/ui.js?ver=20261229"></script>
-<script src="../common/pin.js?ver=20261229"></script>
+<script src="../common/hint.js?ver=20261229"></script>
+<script src="../common/ui.js?ver=20261229_6"></script>
+<script src="../common/pin.js?ver=20261229_6"></script>
 <script src="../03_pond/duck.js"></script>
 <script src="../about/me.js?ver=20261229_5"></script>
 <script src="room.js?ver=20261229_2"></script>
-<script src="main.js?ver=20261229_2"></script>
+<script src="main.js?ver=20261229_6"></script>
 <i id="ready"></i>
 </body>
 </html>

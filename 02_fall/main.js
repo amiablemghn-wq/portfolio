@@ -200,8 +200,33 @@
     if (!m) return;
     const v = [[-.5, 0], [.5, 0]].map(([x, y]) => m.localToWorld(new THREE.Vector3(x, y, 0)).project(camera)).map((q) => ({ x: (q.x + 1) / 2 * innerWidth, y: (1 - q.y) / 2 * innerHeight }));
     Viewer.open(m.userData.p, { x: (v[0].x + v[1].x) / 2, y: (v[0].y + v[1].y) / 2, w: Math.hypot(v[1].x - v[0].x, v[1].y - v[0].y), rz: Math.atan2(v[1].y - v[0].y, v[1].x - v[0].x) * 180 / Math.PI });
+    tap.done();
   });
   document.querySelector('.up').onclick = () => scrollTo({ top: 0, behavior: 'smooth' });
+
+  // 안내: 멈춰 있을 때 가까운 종이 하나를 짚는다
+  window.Cue('스크롤해서 뛰어내리기');
+  const tap = window.Tap('종이를 눌러 보세요'), at = new THREE.Vector3();
+  let best = null;
+  const clear = (m) => [[0, 0], [-.45, .2], [.45, .2], [-.45, -.2], [.45, -.2]].every(([x, y]) => {
+    m.localToWorld(at.set(x, y, 0)).project(camera);
+    ray.setFromCamera(pt.set(at.x, at.y), camera);
+    return ray.intersectObjects(things.filter((o) => o.visible))[0]?.object === m;
+  });
+  function point() {
+    if (speed > 1.5 || cam > 0 || cam < floorY + 24) best = null;
+    else if (!best && speed < .3) {
+      let min = 1;
+      things.forEach((m) => {
+        const far = cam - m.position.y;
+        if (!m.visible || !m.userData.pic || far < 9 || far > 40) return;
+        at.copy(m.position).project(camera);
+        const d = Math.hypot(at.x, at.y) + far * .01;
+        if (d < min && clear(m)) { min = d; best = m; }
+      });
+    }
+    tap(over ? null : best, camera);
+  }
 
   const c1 = new THREE.Color(), c2 = new THREE.Color();
   function paint() {
@@ -261,6 +286,7 @@
       d.material.opacity = clamp((far - 6) / 12);
     });
     if (range.length) paint();
+    point();
     renderer.render(scene, camera);
   }
 

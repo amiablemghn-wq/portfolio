@@ -1,10 +1,11 @@
 // 글을 줄마다 감싸고, 스크롤한 구간의 글만 제자리에 보여 준다
 window.Pin = (secs) => {
-  const line = (html, i) => `<span class="ln" style="--i:${i}"><span>${html}</span></span>`;
   secs.forEach((s) => {
-    const tit = s.querySelector('.tit'), rows = tit.innerHTML.split(/<br\s*\/?>/);
-    tit.innerHTML = rows.map(line).join('');
-    s.querySelectorAll('.desc, li, .row').forEach((el, i) => { el.innerHTML = line(el.innerHTML, rows.length + i); });
+    let i = 0;
+    s.querySelectorAll('.tit, .desc, li, .row').forEach((el) => {
+      const rows = el.matches('li, .row') ? [el.innerHTML] : el.innerHTML.split(/<br\s*\/?>/);
+      el.innerHTML = rows.map((html) => `<span class="ln" style="--i:${i++}"><span>${html}</span></span>`).join('');
+    });
     s.classList.add('pin');
   });
 

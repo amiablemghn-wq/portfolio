@@ -418,6 +418,7 @@
     if (!it.card) { ripple(hitPos.x, hitPos.z, .16); hoverTo(null); hoverTo(it); return; }
     const [l, r] = [-.5, .5].map((x) => it.pic.localToWorld(new THREE.Vector3(x, 0, 0)).project(camera)).map((v) => ({ x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight }));
     Viewer.open(it.p, { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2, w: Math.hypot(r.x - l.x, r.y - l.y) });
+    tap.done();
   });
   document.querySelector('.up').onclick = () => scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' });
   document.querySelector('.total').textContent = LIST.length;
@@ -513,6 +514,19 @@
 
   const total = () => document.documentElement.scrollHeight - innerHeight;
   const goal = () => scrollY / total() * length;
+  // 안내: 멈춰 있을 때 가운데 화면 하나를 짚는다
+  window.Cue('스크롤해서 둘러보기');
+  const tap = window.Tap('화면을 눌러 보세요');
+  let best = null;
+  function point() {
+    if (Math.abs(goal() - look) > .4 || look < 4 || look > length - 6) best = null;
+    else if (!best) {
+      const near = (it) => Math.hypot(it.x, it.z - look);
+      best = stuff.filter((it) => it.card && it.root.visible && near(it) < 9).sort((a, b) => near(a) - near(b))[0];
+    }
+    tap(over || !best ? null : best.pic, camera);
+  }
+
   const intro = document.querySelector('.intro'), outro = document.querySelector('.outro');
   let look = 0, prev = performance.now(), wideWas = innerWidth;
 
@@ -562,6 +576,7 @@
     });
     life(dt, t, look, look - from);
     bubble(dt);
+    point();
 
     intro.style.opacity = clamp(1 - look / 4);
     const end = clamp((look - length + 6) / 4);

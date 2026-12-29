@@ -210,8 +210,12 @@
     gsap.to(state, { open: on ? 1 : 0, duration: still ? 0 : on ? 1.3 : .5, ease: on ? 'power2.inOut' : 'power2.in', overwrite: 'auto' });
   }
 
+  // 안내: 돌아앉아 일할 때 머리를 짚는다
+  window.Cue('스크롤해서 내려가기', () => scrollTo({ top: mobile() ? secs[1].offsetTop - secs[0].offsetTop : (document.documentElement.scrollHeight - innerHeight) / 2, behavior: still ? 'auto' : 'smooth' }));
+  const tap = window.Tap('눌러 보세요');
+
   // 누르기
-  const ray = new THREE.Raycaster(), pt = new THREE.Vector2(), hits = [[me, () => hello()], [screen, next], [box, () => document.querySelector('.mail').click()]];
+  const ray = new THREE.Raycaster(), pt = new THREE.Vector2(), hits = [[me, () => { hello(); tap.done(); }], [screen, next], [box, () => document.querySelector('.mail').click()]];
   function pick(e) {
     const r = canvas.getBoundingClientRect();
     pt.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
@@ -271,6 +275,7 @@
     mail(state.scroll > 1.7);
     pose(still ? 0 : now / 1000);
     aim();
+    tap(Math.abs(state.scroll - 1) < .1 && !state.busy ? head : null, camera, 0, .2);
     renderer.render(scene, camera);
   }
   addEventListener('resize', size);

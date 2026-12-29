@@ -5,9 +5,9 @@
   document.body.append(tip);
   window.Tip = {
     show(x, y, name, desc) {
-      tip.innerHTML = '<b></b><span></span>';
+      tip.innerHTML = '<b></b><span></span><i>누르면 자세히 보입니다</i>';
       tip.firstChild.textContent = name;
-      tip.lastChild.textContent = desc;
+      tip.children[1].textContent = desc;
       const left = Math.min(x + 18, innerWidth - tip.offsetWidth - 12);
       tip.style.transform = `translate(${left}px, ${y + 18}px)`;
       tip.classList.add('on');
@@ -39,7 +39,7 @@
       from = rect; last = document.activeElement; this.isOpen = true;
       Tip.hide();
       $('.name').textContent = p.name;
-      $('.desc').textContent = p.open ? `${p.date}, ${p.type}` : `${p.date}, ${p.type}. 지금은 문을 닫은 사이트입니다.`;
+      $('.desc').textContent = p.open ? `${p.date}, ${p.type}` : `${p.date}, ${p.type}\n지금은 문을 닫은 사이트입니다.`;
       $('.go').style.display = p.url ? '' : 'none';
       if (p.url) $('.go').href = p.url;
       if (p.img) { $('.screen img').src = `../common/shot/${p.img}.jpg`; $('.screen img').alt = `${p.name} 화면`; }

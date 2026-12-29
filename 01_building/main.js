@@ -440,8 +440,8 @@
   document.querySelector('.total').textContent = list.length;
   secs.forEach((s) => {
     if (!s.dataset.year) return;
-    const all = list.filter((p) => p.year === +s.dataset.year);
-    s.querySelector('.num').textContent = `${all.length}채, 그중 ${all.filter((p) => p.open).length}채가 열려 있습니다.`;
+    const all = list.filter((p) => p.year === +s.dataset.year), open = all.filter((p) => p.open).length;
+    s.querySelector('.num').textContent = open === all.length ? `${open}채 모두 열려 있습니다.` : `${all.length}채, 그중 ${open}채가 열려 있습니다.`;
   });
 
   const pin = window.Pin(secs);
@@ -480,9 +480,31 @@
     const c = [[-.5, 0], [.5, 0]].map(([x, y]) => m.localToWorld(new THREE.Vector3(x, y, 0)).project(camera));
     const [l, r] = c.map((v) => ({ x: (v.x + 1) / 2 * canvas.clientWidth, y: (1 - v.y) / 2 * canvas.clientHeight }));
     Viewer.open(m.userData.p, { x: (l.x + r.x) / 2, y: (l.y + r.y) / 2, w: Math.max(20, Math.abs(r.x - l.x)) });
+    tap.done();
   });
   addEventListener('scroll', () => { hoverTo(null); Tip.hide(); }, { passive: true });
   addEventListener('pointercancel', () => { drag = null; canvas.classList.remove('grab'); });
+
+  // 안내: 도착한 층에서 잘 보이는 창문 하나를 짚는다
+  window.Cue('스크롤해서 올라가기', () => btns.find((b) => b.dataset.go === '1').click());
+  const tap = window.Tap('창문을 눌러 보세요'), at = new THREE.Vector3(), face = new THREE.Vector3();
+  let best = null;
+  function point() {
+    const year = opened.indexOf(true);
+    if (year < 0 || drag || Math.abs(target() - state.scroll) > .03) best = null;
+    else if (!best) {
+      let min = 9;
+      panes.forEach((m) => {
+        if (m.userData.p.year !== year || !m.userData.p.img) return;
+        m.getWorldPosition(at);
+        if (m.getWorldDirection(face).dot(camera.position.clone().sub(at).normalize()) < .6) return;
+        at.project(camera);
+        const d = Math.hypot(at.x - (mobile() ? 0 : .3), at.y - (mobile() ? .4 : 0));
+        if (d < min) { min = d; best = m; }
+      });
+    }
+    tap(over ? null : best, camera);
+  }
 
   // 인트로: 불 켜진 창문 하나에서 뒤로 빠지며 건물이 깨어난다
   function intro() {
@@ -569,6 +591,7 @@
       clouds.forEach((m, i) => { m.position.x = m.userData.x + Math.sin(t * .12 + i * 2) * .9; });
     }
     aim();
+    point();
     renderer.render(scene, camera);
   }
   addEventListener('resize', size);
