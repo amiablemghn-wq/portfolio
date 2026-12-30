@@ -267,8 +267,8 @@
     const now = performance.now(), dt = Math.min(3, (now - prev) / 16.7);
     prev = now;
     state.scroll += (target() - state.scroll) * (still ? 1 : 1 - .94 ** dt);
-    mouse.sx += (mouse.x - mouse.sx) * .05;
-    mouse.sy += (mouse.y - mouse.sy) * .05;
+    mouse.sx += (mouse.x - mouse.sx) * (1 - .95 ** dt);
+    mouse.sy += (mouse.y - mouse.sy) * (1 - .95 ** dt);
     if (now - last > 3200 && state.scroll < 1.6 && !document.hidden) next();
     pin(state.scroll, mobile() ? 0 : 60, state.scroll > 1);
     sit(state.scroll < .4);

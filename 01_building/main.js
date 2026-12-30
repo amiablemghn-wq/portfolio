@@ -14,12 +14,12 @@
   const RUN = 8.4, CORE = 1.7, W = RUN + CORE, D = 6, OUT = .36, LOBBY = 1.75;
 
   // 장면
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: mobile() });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color();
+  const air = window.Sky(scene), glow = mobile() ? null : window.Glow(renderer);
   const camera = new THREE.PerspectiveCamera(17, 1, 1, 200);
   const sky = new THREE.HemisphereLight(0xffffff, 0xffffff, 1);
   const sun = new THREE.DirectionalLight(0xffffff, 1);
@@ -42,17 +42,18 @@
 
   // 흰 벽: 아래로 갈수록 은은하게 어둡다
   const walls = [];
-  function white(h, day = 0xefe7e4, night = 0xc4c3dd) {
+  function white(h, low = 'vec3(.74, .71, .79)', day = 0xefe7e4, night = 0xc4c3dd) {
     const m = Clay.mat(day, { roughness: .8 });
     m.onBeforeCompile = (s) => {
       s.uniforms.uH = { value: h / 2 };
       s.vertexShader = 'varying float vH;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvH = position.y;');
-      s.fragmentShader = 'uniform float uH; varying float vH;\n' + s.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= mix(vec3(.86, .84, .88), vec3(1.), smoothstep(-uH, uH * .6, vH));');
+      s.fragmentShader = 'uniform float uH; varying float vH;\n' + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>\ndiffuseColor.rgb *= mix(${low}, vec3(1.), smoothstep(-uH, uH * .6, vH));`);
     };
+    m.customProgramCacheKey = () => low;
     walls.push([m, new THREE.Color(day), new THREE.Color(night)]);
     return m;
   }
-  const stone = white(20), cream = Clay.mat(0xfff1df, { roughness: .7 }), wood = Clay.mat(0xb5714a);
+  const stone = white(20, 'vec3(.86, .84, .88)'), cream = Clay.mat(0xfff1df, { roughness: .7 }), wood = Clay.mat(0xb5714a);
   const copper = Clay.mat(0xcf8a66, { roughness: .45 }), inside = Clay.mat(0x5d6f92), pool = Clay.mat(0x86cdee, { roughness: .12 });
   const loader = new THREE.TextureLoader();
   const pane = new THREE.PlaneGeometry(1, 1);
@@ -73,17 +74,17 @@
   blank.needsUpdate = true;
   function glassMat(p, w, h, bars) {
     const mat = new THREE.MeshBasicMaterial({ toneMapped: false, map: blank });
-    const show = { value: 0 }, tint = { value: 1 }, day = { value: 1 }, on = { value: 1 };
+    const show = { value: 0 }, tint = { value: 1 }, day = { value: 1 }, on = { value: 1 }, spread = { value: 0 };
     const size = { value: new THREE.Vector3(w, h, bars) }, crop = { value: Math.min(1, h * 2 / w) };
     if (p.img) {
       mat.map = loader.load(`../common/shot/s/${p.img}.jpg`, (map) => { if (room) renderer.initTexture(map); dirty = true; });
       mat.map.colorSpace = THREE.SRGBColorSpace;
       mat.map.anisotropy = 8;
     }
-    mat.userData = { show, tint, day, on };
+    mat.userData = { show, tint, day, on, spread };
     mat.onBeforeCompile = (s) => {
-      Object.assign(s.uniforms, { uShow: show, uTint: tint, uDay: day, uOn: on, uSize: size, uCrop: crop });
-      s.fragmentShader = 'uniform float uShow, uTint, uDay, uOn, uCrop; uniform vec3 uSize;\n' + s.fragmentShader.replace('#include <map_fragment>', `
+      Object.assign(s.uniforms, { uShow: show, uTint: tint, uDay: day, uOn: on, uSpread: spread, uSize: size, uCrop: crop });
+      s.fragmentShader = 'uniform float uShow, uTint, uDay, uOn, uSpread, uCrop; uniform vec3 uSize;\n' + s.fragmentShader.replace('#include <map_fragment>', `
         vec2 at = vMapUv * uSize.xy;
         float slant = at.x * .8 + at.y;
         float shine = step(.5, fract(slant * .55)) * step(fract(slant * .55), .68);
@@ -94,7 +95,8 @@
         diffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(.42, .16, .1), vec3(.62, .27, .15), uDay) * mix(.12, 1., uOn), grid * .85);
         float edge = uShow * 1.06, open = step(vMapUv.y, edge) * step(.001, uShow), bar = open * step(edge - .06, vMapUv.y);
         diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(map, vec2(vMapUv.x, 1. - (1. - vMapUv.y) * uCrop)).rgb * uTint, open) * (1. - bar * .5);
-        diffuseColor.rgb *= 1. - (1. - open * .7) * .42 * smoothstep(uSize.y * .5, 0., uSize.y - at.y);`);
+        diffuseColor.rgb *= 1. - (1. - open * .7) * .42 * smoothstep(uSize.y * .5, 0., uSize.y - at.y);`)
+        .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.a *= 1. - uSpread * (1. - open);');
     };
     return mat;
   }
@@ -119,7 +121,7 @@
     return [-W / 2, (i + .5) * gapS - D / 2, -Math.PI / 2, gapS];
   };
   const lobby = [];
-  const glow = (parent, w, h, bars, x, y, z, ry = 0) => {
+  const lamp = (parent, w, h, bars, x, y, z, ry = 0) => {
     const m = new THREE.Mesh(pane, glassMat({}, w, h, bars));
     m.scale.set(w, h, 1);
     m.position.set(x, y, z);
@@ -135,7 +137,7 @@
     if (copperGeo) add(g, copperGeo, copper, 0, 0, 0);
     [1, -1].forEach((s) => {
       postX.forEach((x) => add(g, Clay.box(.42, h + band + .01, .56, .001, .12), stone, x, (h + band) / 2, s * (D / 2 + .36)));
-      glow(g, CORE - .34, h, 2, coreX + .09, h / 2, s * (D / 2 + .02), s > 0 ? 0 : Math.PI);
+      lamp(g, CORE - .34, h, 2, coreX + .09, h / 2, s * (D / 2 + .02), s > 0 ? 0 : Math.PI);
     });
     if (band) add(g, Clay.box(W + OUT * 2, band, D + OUT * 2, .11, .5), white(band), 0, h + band / 2, 0);
   }
@@ -191,9 +193,9 @@
   base.position.y = GROUND;
   tower.add(base);
   shell(base, tall, .5);
-  glow(base, RUN, tall, 10, RUN / 2 - W / 2, tall / 2, D / 2 + .02);
-  glow(base, RUN, tall, 10, RUN / 2 - W / 2, tall / 2, -D / 2 - .02, Math.PI);
-  [1, -1].forEach((s) => glow(base, D, tall, 7, s * (W / 2 + .02), tall / 2, 0, s * Math.PI / 2));
+  lamp(base, RUN, tall, 10, RUN / 2 - W / 2, tall / 2, D / 2 + .02);
+  lamp(base, RUN, tall, 10, RUN / 2 - W / 2, tall / 2, -D / 2 - .02, Math.PI);
+  [1, -1].forEach((s) => lamp(base, D, tall, 7, s * (W / 2 + .02), tall / 2, 0, s * Math.PI / 2));
   add(base, Clay.box(W + .5, .16, D + .5, .04, .3), stone, 0, .04, 0);
 
   // 현관: 높이가 다른 흰 벽 두 장과 지붕
@@ -204,7 +206,7 @@
   add(porch, Clay.box(.5, 3.5, 1.3, .1, .14), white(3.5), -.98, 1.75, .72);
   add(porch, Clay.box(.5, 2.7, 1.3, .1, .14), white(2.7), 1.02, 1.35, .72);
   add(porch, Clay.box(1.7, .5, 1.5, .1, .14), white(.5), .02, 1.8, .74);
-  glow(porch, 1.46, 1.44, 2, .02, .84, .94);
+  lamp(porch, 1.46, 1.44, 2, .02, .84, .94);
   [-.12, .16].forEach((x) => add(porch, Clay.box(.05, .5, .06, .02), copper, x, .75, .98));
   add(porch, Clay.box(2.7, .14, 1.1, .05, .16), stone, 0, .06, 1.35);
   const sign = document.createElement('canvas');
@@ -228,6 +230,10 @@
   add(tower, Clay.box(18.6, .9, 14.4, .34, 2.8), Clay.mat(0x8d86b4), 0, -.36, .5);
   add(tower, Clay.box(17, .34, 12.8, .12, 2.3), Clay.mat(0x9bd257), 0, GROUND - .17, .5);
   [5.4, 6.1].forEach((z, i) => add(tower, Clay.box(1.1, .1, .5, .05, .24), cream, coreX + (i % 2 ? .1 : -.1), GROUND, z));
+
+  // 잔디 그림자가 질 자리
+  const dots = [];
+  const spot = (x, z, r) => dots.push(new THREE.Vector3(x, z, r));
 
   // 잎이 통통한 화분
   const leaf = new THREE.SphereGeometry(1, 16, 14);
@@ -256,6 +262,7 @@
     const m = add(tower, bush, bushMat, x, GROUND, z);
     m.scale.setScalar(s);
     m.rotation.y = i * 1.3;
+    spot(x, z, .85 * s);
   });
 
   // 동글동글한 나무
@@ -264,6 +271,7 @@
   [[-3.4, -4.6, 1.1], [6.8, 1.4, 1], [-5.2, -4.4, 1.2], [5.8, -4.2, 1.25], [.6, -4.7, .95]].forEach(([x, z, s], i) => {
     add(tower, new THREE.CapsuleGeometry(.12 * s, 1.1 * s, 4, 12), wood, x, GROUND + .6 * s, z);
     add(tower, crown, greens[i % 3], x, GROUND + 1.9 * s, z).scale.setScalar(s);
+    spot(x, z, 1.1 * s);
   });
 
   // 가로등
@@ -275,7 +283,9 @@
     b.position.set(x, GROUND + 2, z);
     tower.add(b);
     bulbs.push(b);
+    spot(x, z, .4);
   });
+  tower.add(window.Contact(16.6, 12.4, .5, GROUND + .012, [[0, 0, W / 2 + .2, D / 2 + .2], [coreX, D / 2 + 1, 1.3, .9]], dots));
 
   // 산책하는 사람
   const people = [0xf4767f, 0x5b8def, 0xffc04f, 0x7a6ad8, 0x4fb7a0].map((c, i) => {
@@ -322,7 +332,8 @@
 
   function light() {
     const n = state.night, w = state.wake, up = smooth(.1, 1, w);
-    scene.background.copy(mix(0xbfe4f6, 0x2d2a63, n)).lerp(DARK, 1 - up);
+    air.top.copy(mix(0x9ed3f1, 0x1f1c4e, n)).lerp(DARK, 1 - up);
+    air.low.copy(mix(0xe0f3fb, 0x53468f, n)).lerp(DARK, 1 - up);
     sky.color.copy(mix(0xffffff, 0xcfc4ff, n));
     sky.groundColor.copy(mix(0xffcfa6, 0x6a4a9a, n));
     sky.intensity = (.9 + n * .1) * up;
@@ -332,10 +343,10 @@
     rim.intensity = (.9 - n * .3) * up;
     Clay.mats.forEach((m) => { m.envMapIntensity = (.45 - n * .2) * (.08 + .92 * up); });
     walls.forEach(([m, day, night]) => m.color.copy(day).lerp(night, n));
-    const glow = smooth(.45, .7, n) * smooth(.75, 1, w);
-    lamps.forEach((l) => { l.intensity = glow * 8; });
-    lobby.forEach((m) => { m.material.color.copy(GLASS.open[0]).lerp(GLASS.open[1], smooth(.45, .7, n)).lerp(OFF, 1 - lit(m)); m.material.userData.day.value = 1 - n; });
-    bulbs.forEach((m) => { m.material.color.set(0xfff6e0).lerp(new THREE.Color(0xffd27a), glow).lerp(OFF, 1 - smooth(.75, 1, w)); });
+    const street = smooth(.45, .7, n) * smooth(.75, 1, w);
+    lamps.forEach((l) => { l.intensity = street * 8; });
+    lobby.forEach((m) => { m.material.color.copy(GLASS.open[0]).lerp(GLASS.open[1], smooth(.45, .7, n)).lerp(OFF, 1 - lit(m)); m.material.userData.day.value = 1 - n; m.material.userData.spread.value = glow ? smooth(.45, .7, n) * lit(m) : 0; });
+    bulbs.forEach((m) => { m.material.color.set(0xfff6e0).lerp(new THREE.Color(0xffd27a), street).lerp(OFF, 1 - smooth(.75, 1, w)); });
     panes.forEach((m) => {
       const { p, order, warm, hover, show } = m.userData;
       const [day, dark] = GLASS[p.open ? 'open' : 'shut'];
@@ -344,6 +355,7 @@
       if (p.open) m.material.color.multiplyScalar(1 + (warm - 1) * on);
       const u = m.material.userData;
       u.day.value = 1 - on;
+      u.spread.value = glow && p.open && !m.material.transparent ? on * lit(m) : 0;
       if (p.img) {
         u.show.value = Math.max(show, hover);
         u.tint.value = .9 + n * .1;
@@ -429,6 +441,7 @@
     if (w === seen[0] && h === seen[1]) return;
     seen = [w, h];
     renderer.setSize(w, h, false);
+    if (glow) glow.size();
     camera.aspect = w / h;
     dirty = true;
   }
@@ -555,6 +568,9 @@
       }, 4.3)
       .add(() => {
         core.visible = true;
+        glass.material.transparent = false;
+        glass.material.needsUpdate = true;
+        dirty = true;
         room.power(0);
         scene.add(bulb);
         cell.remove(room.root);
@@ -570,11 +586,15 @@
   if (first) intro();
   else root.classList.remove('intro');
 
-  let old = -1;
+  // 화면 주사율이 달라도 속도가 같게 지난 시간만큼 움직인다
+  const draw = () => { if (glow) glow.render(scene, camera, smooth(.4, .8, state.night)); else renderer.render(scene, camera); };
+  let old = -1, prev = performance.now();
   function frame() {
     requestAnimationFrame(frame);
-    state.scroll += (target() - state.scroll) * (still ? 1 : .07);
-    if (!drag) { state.spin *= .94; state.yaw += state.spin; if (Math.abs(target() - state.scroll) > .02) state.yaw *= .97; }
+    const time = performance.now(), step = Math.min(6, (time - prev) / 1000 * 60);
+    prev = time;
+    state.scroll += (target() - state.scroll) * (still ? 1 : 1 - .93 ** step);
+    if (!drag) { state.spin *= .94 ** step; state.yaw += state.spin * step; if (Math.abs(target() - state.scroll) > .02) state.yaw *= .97 ** step; }
     const now = Math.round(state.scroll);
     car.style.transform = `translateY(${(secs.length - 1 - state.scroll) * 44}px)`;
     if (!root.classList.contains('intro')) pin(state.scroll, mobile() ? 0 : 60);
@@ -592,7 +612,7 @@
     }
     aim();
     point();
-    renderer.render(scene, camera);
+    draw();
   }
   addEventListener('resize', size);
   size();
@@ -601,7 +621,7 @@
     // 멈칫하지 않게 건물 전체를 미리 한 번 그려 둔다
     state.zoom = 1;
     aim();
-    renderer.render(scene, camera);
+    draw();
     state.zoom = 0;
   }
   frame();

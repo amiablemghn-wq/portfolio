@@ -3,7 +3,7 @@
   const here = location.pathname, root = document.documentElement;
   const TABS = [['01_building', '01 건물'], ['02_fall', '02 연도 낙하'], ['03_pond', '03 작업 연못']];
   const at = TABS.findIndex(([dir]) => here.includes(dir));
-  document.head.insertAdjacentHTML('beforeend', '<link rel="icon" href="data:,">');
+  document.head.insertAdjacentHTML('beforeend', '<link rel="icon" type="image/svg+xml" href="../common/favicon.svg">');
 
   const add = (tag, cls, html) => {
     const el = document.createElement(tag);

@@ -21,7 +21,7 @@
   el.setAttribute('aria-modal', 'true');
   el.innerHTML = `<div class="dim"></div><figure class="screen"><img alt=""></figure>
     <div class="info"><div><p class="name"></p><p class="desc"></p></div><a class="go" target="_blank" rel="noopener">사이트 열기</a></div>
-    <button class="close" type="button">닫기</button>`;
+    <button class="close" type="button" aria-label="닫기"></button>`;
   document.body.append(el);
   const $ = (s) => el.querySelector(s);
   let from = null, last = null;

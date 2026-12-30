@@ -29,7 +29,7 @@
       if (used || !obj) return;
       obj.localToWorld(v.set(x, y, 0)).project(camera);
       const r = canvas.getBoundingClientRect(), px = r.left + (v.x + 1) / 2 * r.width, py = r.top + (1 - v.y) / 2 * r.height;
-      el.classList.toggle('flip', px + el.lastChild.offsetWidth + 40 > innerWidth);
+      el.classList.toggle('flip', px + el.lastChild.offsetWidth + 40 > innerWidth - (innerWidth < 768 ? 0 : 170));
       el.style.transform = `translate(${px}px, ${py}px)`;
     };
     tap.done = () => { used = true; };

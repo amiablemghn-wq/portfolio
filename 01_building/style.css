@@ -39,6 +39,15 @@ body.night{--ink:#fff;--bg:#2d2a63}
 .skip{position:fixed;left:50%;bottom:28px;z-index:20;padding:10px 18px;color:#fff;font-size:15px;opacity:.6;transform:translateX(-50%)}
 .skip:hover{opacity:1}
 
+@media (min-width:768px){
+	.lift{padding:4px 16px 4px 14px;border-radius:12px;background:#fff;color:#2b2558;--ink:#2b2558}
+	.lift .car{right:11px;top:4px}
+}
+
+@media (min-width:768px) and (max-width:1279px){
+	.floor .tit{font-size:clamp(38px,4.7vw,60px)}
+}
+
 @media (max-width:767px){
 	.scene{height:100lvh}
 	.sun{right:70px;top:16px;width:46px;height:46px}

@@ -255,11 +255,12 @@
     const dt = Math.min(.05, (now - prev) / 1000 || 0); prev = now;
     const old = cam;
     cam += (goal() - cam) * (still ? 1 : 1 - Math.exp(-dt * 4.5));
-    speed += ((dt ? Math.abs(cam - old) / dt : 0) - speed) * .1;
+    speed += ((dt ? Math.abs(cam - old) / dt : 0) - speed) * (1 - Math.exp(-dt * 6.3));
     wind.value = still ? 0 : Math.min(1.6, speed / 30);
     if (!still) time.value += dt * (1 + wind.value * 3);
-    mouse.sx += (mouse.x - mouse.sx) * .05;
-    mouse.sy += (mouse.y - mouse.sy) * .05;
+    const near = 1 - Math.exp(-dt * 3);
+    mouse.sx += (mouse.x - mouse.sx) * near;
+    mouse.sy += (mouse.y - mouse.sy) * near;
     camera.position.set(mouse.sx * 3.4, cam, mouse.sy * 2.4);
     camera.lookAt(mouse.sx * -2, cam - 20, mouse.sy * -2);
     camera.rotateZ(still ? 0 : Math.sin(cam * .02) * .16);
