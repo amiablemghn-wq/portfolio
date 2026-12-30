@@ -14,8 +14,8 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <script src="../common/enter.js?ver=20261229"></script>
-<link rel="stylesheet" href="../common/common.css?ver=20261230">
-<link rel="stylesheet" href="style.css?ver=20261229_6">
+<link rel="stylesheet" href="../common/common.css?ver=20261230_3">
+<link rel="stylesheet" href="style.css?ver=20261230_3">
 </head>
 <body>
 <canvas class="scene" aria-label="책상에서 화면을 만드는 사람과 빨간 우편함"></canvas>
@@ -28,9 +28,9 @@
 	<section class="part">
 		<h2 class="tit">해 온 일</h2>
 		<ol class="log">
-			<li><b>2025–2026</b><p>분양 사이트와 카페24 쇼핑몰,<br>그누보드 사이트를 만들었습니다.</p></li>
-			<li><b>2023–2024</b><p>플랫폼 서비스와 관리자 페이지,<br>대시보드를 만들었습니다.</p></li>
-			<li><b>2021–2022</b><p>웹에이전시에서 신규 구축과 리뉴얼,<br>유지보수를 맡았습니다.</p></li>
+			<li data-year="2"><b><button type="button">2025–2026</button></b><p>분양 사이트와 카페24 쇼핑몰,<br>그누보드 사이트를 만들었습니다.</p></li>
+			<li data-year="1"><b><button type="button">2023–2024</button></b><p>플랫폼 서비스와 관리자 페이지,<br>대시보드를 만들었습니다.</p></li>
+			<li data-year="0"><b><button type="button">2021–2022</button></b><p>웹에이전시에서 신규 구축과 리뉴얼,<br>유지보수를 맡았습니다.</p></li>
 		</ol>
 	</section>
 	<section class="part" id="contact">
@@ -40,6 +40,11 @@
 		<p class="row"><button class="copy" type="button">주소 복사</button></p>
 	</section>
 </main>
+<button class="sun" type="button" aria-label="밤으로 보기" title="밤으로 보기">
+	<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 0 1 9.4 4a.7.7 0 0 0-.9-.9 9.2 9.2 0 1 0 12.4 12.4.7.7 0 0 0-.9-.9z"/></svg>
+	<svg class="day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.8"/><path d="M12 2.2v2.2M12 19.6v2.2M2.2 12h2.2M19.6 12h2.2M5.1 5.1l1.5 1.5M17.4 17.4l1.5 1.5M5.1 18.9l1.5-1.5M17.4 6.6l1.5-1.5"/></svg>
+</button>
+<p class="say" aria-live="polite"></p>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script src="../common/gsap.min.js"></script>
@@ -50,7 +55,8 @@
 <script src="../common/pin.js?ver=20261229_6"></script>
 <script src="../03_pond/duck.js"></script>
 <script src="me.js?ver=20261229_5"></script>
-<script src="main.js?ver=20261230"></script>
+<script src="../common/glow.js?ver=20261230_2"></script>
+<script src="main.js?ver=20261230_3"></script>
 <i id="ready"></i>
 </body>
 </html>

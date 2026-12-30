@@ -1,6 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Jua&display=swap');
 
-body{background:#b5e6cf;color:#17443a;font-family:'IBM Plex Sans KR',sans-serif}
+body{background:#b5e6cf;color:#17443a;font-family:'IBM Plex Sans KR',sans-serif;transition:background .8s,color .8s}
+body.night{background:#2d2a63;color:#fff}
 .scene{display:block;position:fixed;inset:0;width:100%;height:100%}
 .scene.point{cursor:pointer}
 
@@ -10,16 +11,25 @@ body{background:#b5e6cf;color:#17443a;font-family:'IBM Plex Sans KR',sans-serif}
 
 /* 해 온 일 */
 .log{display:grid;gap:26px;width:min(27em,34vw);margin-top:32px;font-size:clamp(16px,1.15vw,20px);line-height:1.6}
+.log li{pointer-events:auto;cursor:pointer;transition:opacity .4s}
+.log.pick li:not(.on){opacity:.5}
+.log.pick li:hover{opacity:1}
 .log b{display:block;font-family:Jua,sans-serif;font-size:1.5em;font-weight:400;line-height:1.3}
+
+/* 오리 말풍선 */
+.say{position:fixed;left:0;top:0;z-index:20;padding:10px 17px;border-radius:22px;background:#fff;color:#17443a;font-size:15px;font-weight:700;white-space:nowrap;pointer-events:none;opacity:0;scale:.6;transform-origin:0 100%;transition:opacity .2s,scale .35s cubic-bezier(.3,1.6,.5,1)}
+.say.on{opacity:1;scale:1}
 
 /* 연락처 */
 .row{margin-top:28px}
 .mail{display:inline-block;padding-bottom:.2em;font-size:clamp(20px,2vw,34px);font-weight:700;letter-spacing:-.01em;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.24em;pointer-events:auto}
 .copy{padding:14px 22px;border-radius:26px;background:#17443a;color:#fff;font-size:16px;font-weight:600;pointer-events:auto}
 .copy:hover{background:#0f3029}
+.night .copy{background:#ffc566;color:#2b2558}
+.night .copy:hover{background:#ffd48a}
 
 @media (max-width:767px){
-	.scene{position:sticky;inset:auto;top:0;z-index:1;height:46svh}
+	.scene{position:sticky;inset:auto;top:0;z-index:1;height:46svh;-webkit-mask-image:linear-gradient(#000 84%,transparent);mask-image:linear-gradient(#000 84%,transparent)}
 	.cue{bottom:28px}
 	.about{height:auto}
 	.part{position:static;min-height:54svh;padding:20px 24px 56px;visibility:visible;transform:none}

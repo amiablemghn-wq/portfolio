@@ -58,6 +58,15 @@ img{display:block;max-width:100%}
 .scene{transition:transform .8s cubic-bezier(.7,0,.2,1),border-radius .8s}
 .menu_on .scene{border-radius:36px;transform:perspective(1800px) translate3d(30vw,0,0) rotateY(-28deg) scale(.74)}
 
+/* 낮밤 버튼 */
+.sun{position:fixed;right:calc(clamp(16px,3vw,48px) + 64px);top:24px;z-index:10;width:52px;height:52px;border-radius:50%;background:#fff;transition:transform .25s}
+.sun:hover{transform:scale(1.08)}
+.sun svg{position:absolute;inset:13px;width:26px;height:26px;transition:transform .5s cubic-bezier(.3,1.5,.5,1),opacity .25s}
+.sun .moon{fill:#3a3480}
+.sun .day{fill:#ff9d2e;stroke:#ff9d2e;stroke-width:2.2;stroke-linecap:round;opacity:0;transform:rotate(-90deg) scale(.4)}
+.sun.dark .day{opacity:1;transform:none}
+.sun.dark .moon{opacity:0;transform:rotate(90deg) scale(.4)}
+
 /* 작업 보기 */
 .viewer{position:fixed;inset:0;z-index:60;display:none;color:#fff;perspective:1600px}
 .viewer.on{display:block}
@@ -103,6 +112,8 @@ img{display:block;max-width:100%}
 	.switch a{padding:9px 12px}
 	.menu_btn{top:16px;width:46px;height:46px}
 	.menu_btn i{left:13px;top:22px}
+	.sun{right:70px;top:16px;width:46px;height:46px}
+	.sun svg{inset:11px;width:24px;height:24px}
 	.menu{justify-content:flex-start;gap:14px;padding-top:84px}
 	.menu_on .scene{border-radius:44px;transform:perspective(1100px) translate3d(0,42svh,0) rotateX(20deg) scale(.8)}
 	.cue{left:50%;bottom:74px;gap:10px;font-size:15px;transform:translateX(-50%)}

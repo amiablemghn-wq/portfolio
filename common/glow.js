@@ -21,14 +21,15 @@
     return { top, low };
   };
 
-  // 잔디에 닿는 곳의 옅은 그림자. rects: [x, z, 폭/2, 깊이/2], dots: (x, z, 반지름)
-  window.Contact = (w, d, z, y, rects, dots) => {
+  // 바닥에 닿는 곳의 옅은 그림자. rects: [x, z, 폭/2, 깊이/2], dots: (x, z, 반지름)
+  window.Contact = (w, d, z, y, rects, dots, ink = 0x32494f) => {
+    if (!rects.length) rects = [[99, 99, 0, 0]];
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.ShaderMaterial({
       transparent: true, depthWrite: false,
-      uniforms: { uRects: { value: rects.map((r) => new THREE.Vector4(...r)) }, uDots: { value: dots } },
-      vertexShader: 'varying vec2 vAt;\nvoid main() { vec4 p = modelMatrix * vec4(position, 1.); vAt = p.xz; gl_Position = projectionMatrix * viewMatrix * p; }',
+      uniforms: { uRects: { value: rects.map((r) => new THREE.Vector4(...r)) }, uDots: { value: dots }, uZ: { value: z }, uInk: { value: new THREE.Color(ink) } },
+      vertexShader: 'uniform float uZ; varying vec2 vAt;\nvoid main() { vAt = vec2(position.x, uZ - position.y); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
       fragmentShader: `
-        uniform vec4 uRects[${rects.length}]; uniform vec3 uDots[${dots.length}]; varying vec2 vAt;
+        uniform vec3 uInk; uniform vec4 uRects[${rects.length}]; uniform vec3 uDots[${dots.length}]; varying vec2 vAt;
         void main() {
           float light = 1.;
           for (int i = 0; i < ${rects.length}; i++) {
@@ -36,7 +37,7 @@
             light *= 1. - .55 * pow(1. - smoothstep(0., 1.5, far), 2.);
           }
           for (int i = 0; i < ${dots.length}; i++) light *= 1. - .5 * (1. - smoothstep(.2, 1., length(vAt - uDots[i].xy) / uDots[i].z));
-          gl_FragColor = vec4(.03, .07, .1, 1. - light);
+          gl_FragColor = vec4(uInk, 1. - light);
           #include <colorspace_fragment>
         }`,
     }));

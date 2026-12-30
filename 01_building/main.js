@@ -399,6 +399,7 @@
     sunBtn.setAttribute('aria-label', sunBtn.title);
   }
   sunBtn.onclick = () => setNight(!state.dark);
+  addEventListener('pageshow', (e) => { if (e.persisted && state.dark !== (sessionStorage.sky !== 'day')) setNight(!state.dark, 0); });
 
   // 카메라: [바라보는 높이, 보이는 높이, 방향, 올려다보는 정도]
   const VIEW = [
