@@ -180,27 +180,15 @@
     });
   }
 
-  // 해 온 일: 연도를 고르면 모니터가 그 시기 작업으로 바뀐다
-  const log = document.querySelector('.log'), rows = [...log.children];
-  let hold = 0, turns = 0;
-  function choose(y) {
-    if (y === year) return;
-    year = y;
-    turns = 0;
-    rows.forEach((li) => li.classList.toggle('on', +li.dataset.year === y));
+  // 해 온 일: 스크롤한 시기만 보여 주고 모니터도 그 시기 작업으로 바뀐다
+  const rows = [...document.querySelectorAll('.log > li')];
+  let steps = [];
+  function choose(i) {
+    rows.forEach((li, n) => { li.classList.toggle('on', n === i); li.classList.toggle('past', n < i); });
+    steps.forEach((b, n) => { b.classList.toggle('on', n <= i); b.setAttribute('aria-pressed', n === i); });
+    if (year === 2 - i) return;
+    year = 2 - i;
     next();
-  }
-  rows.forEach((li) => {
-    const pickYear = () => { hold = performance.now() + 7000; choose(+li.dataset.year); };
-    li.classList.toggle('on', +li.dataset.year === year);
-    li.onpointerenter = (e) => { if (e.pointerType === 'mouse') pickYear(); };
-    li.onpointermove = () => { hold = performance.now() + 7000; };
-    li.onclick = pickYear;
-  });
-  // 가만히 두면 두 장마다 다음 연도로 넘어간다
-  function play(now, on) {
-    if (on && !still && now > hold && ++turns > 1) choose((year + 2) % 3);
-    else next();
   }
 
   // 의자에 앉은 사람
@@ -248,12 +236,25 @@
   const pin = window.Pin(secs);
   const state = { scroll: 0, open: 0, turn: 0, wave: 0, hop: 0, sway: 0, post: 0, night: 0, dark: false };
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
+  steps = [...document.querySelectorAll('.steps button')];
+  const reach = () => document.documentElement.scrollHeight - innerHeight;
+  const toStep = (i) => scrollTo({ top: reach() * (i + 1) / 4, behavior: still ? 'auto' : 'smooth' });
+  steps.forEach((b, i) => { b.onclick = () => toStep(i); });
+  // PC는 스크롤을 넷으로 나눠 가운데 두 칸을 해 온 일에 쓴다
   function target() {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    if (!mobile()) return scrollY / max * (secs.length - 1);
+    const max = reach();
+    if (!mobile()) {
+      const s = scrollY / max * 4;
+      return s < 1 ? s : Math.max(1, s - 2);
+    }
     const tops = secs.map((s) => Math.min(max, s.offsetTop - secs[0].offsetTop));
-    const i = scrollY >= tops[1] ? 1 : 0;
-    return i + Math.min(1, Math.max(0, (scrollY - tops[i]) / Math.max(1, tops[i + 1] - tops[i])));
+    if (scrollY < tops[1]) return scrollY / tops[1];
+    const from = Math.max(tops[1], tops[2] - innerHeight * .45);
+    return 1 + Math.min(1, Math.max(0, (scrollY - from) / Math.max(1, tops[2] - from)));
+  }
+  function stage() {
+    if (!mobile()) return Math.min(2, Math.max(0, Math.round(scrollY / reach() * 4 - 1)));
+    return Math.max(0, rows.filter((li) => li.getBoundingClientRect().top < innerHeight * .72).length - 1);
   }
   function aim() {
     const s = Math.min(1.999, state.scroll), i = Math.floor(s), k = i ? Math.min(1, Math.max(0, (s - i - .34) / .36)) : s - i, t = k * k * (3 - 2 * k), list = mobile() ? NEAR : VIEW;
@@ -362,7 +363,7 @@
   const rustle = () => { if (!still) gsap.fromTo(state, { sway: 1 }, { sway: 0, duration: 1.8, ease: 'power1.out', overwrite: 'auto' }); };
 
   // 안내: 돌아앉아 일할 때 머리를 짚는다
-  window.Cue('스크롤해서 내려가기', () => scrollTo({ top: mobile() ? secs[1].offsetTop - secs[0].offsetTop : (document.documentElement.scrollHeight - innerHeight) / 2, behavior: still ? 'auto' : 'smooth' }));
+  window.Cue('스크롤해서 내려가기', () => scrollTo({ top: mobile() ? secs[1].offsetTop - secs[0].offsetTop : reach() / 4, behavior: still ? 'auto' : 'smooth' }));
   const tap = window.Tap('눌러 보세요');
 
   // 누르기
@@ -435,10 +436,8 @@
     state.scroll += (target() - state.scroll) * (still ? 1 : 1 - .94 ** dt);
     mouse.sx += (mouse.x - mouse.sx) * (1 - .95 ** dt);
     mouse.sy += (mouse.y - mouse.sy) * (1 - .95 ** dt);
-    const list = Math.abs(state.scroll - 1) < .5;
-    log.classList.toggle('pick', list);
-    if (state.scroll < .5) choose(2);
-    if (now - last > 3200 && !busy && state.scroll < 1.6 && !document.hidden) play(now, list);
+    choose(stage());
+    if (now - last > 4200 && !busy && state.scroll < 1.6 && !document.hidden) next();
     pin(state.scroll, mobile() ? 0 : 60, state.scroll > 1);
     sit(state.scroll < .4);
     mail(state.scroll > 1.7);

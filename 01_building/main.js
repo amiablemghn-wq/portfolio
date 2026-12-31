@@ -448,7 +448,7 @@
   }
 
   // 스크롤과 엘리베이터
-  const secs = [...document.querySelectorAll('.floor')], btns = [...document.querySelectorAll('.lift button')], car = document.querySelector('.car');
+  const secs = [...document.querySelectorAll('.floor')], btns = [...document.querySelectorAll('.lift button')];
   const target = () => scrollY / (document.documentElement.scrollHeight - innerHeight) * (secs.length - 1);
   btns.forEach((b) => { b.onclick = () => scrollTo({ top: b.dataset.go / (secs.length - 1) * (document.documentElement.scrollHeight - innerHeight), behavior: still ? 'auto' : 'smooth' }); });
   document.querySelector('.total').textContent = list.length;
@@ -597,11 +597,10 @@
     state.scroll += (target() - state.scroll) * (still ? 1 : 1 - .93 ** step);
     if (!drag) { state.spin *= .94 ** step; state.yaw += state.spin * step; if (Math.abs(target() - state.scroll) > .02) state.yaw *= .97 ** step; }
     const now = Math.round(state.scroll);
-    car.style.transform = `translateY(${(secs.length - 1 - state.scroll) * 44}px)`;
     if (!root.classList.contains('intro')) pin(state.scroll, mobile() ? 0 : 60);
     if (now !== old) {
       old = now;
-      btns.forEach((b) => b.classList.toggle('on', +b.dataset.go === now));
+      btns.forEach((b) => { const on = +b.dataset.go === now; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     }
     blinds();
     if (dirty) { dirty = false; light(); }

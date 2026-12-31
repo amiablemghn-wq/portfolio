@@ -19,7 +19,7 @@ if (!sessionStorage.sky || performance.getEntriesByType('navigation')[0]?.type =
 addEventListener('error', () => document.documentElement.classList.remove('intro'));
 </script>
 <link rel="stylesheet" href="../common/common.css?ver=20261230_3">
-<link rel="stylesheet" href="style.css?ver=20261230_3">
+<link rel="stylesheet" href="style.css?ver=20261231">
 </head>
 <body>
 <canvas class="scene" aria-label="작업한 웹사이트를 창문으로 쌓은 건물 모형"></canvas>
@@ -43,12 +43,11 @@ addEventListener('error', () => document.documentElement.classList.remove('intro
 	</section>
 </main>
 
-<div class="lift" aria-label="층 이동">
-	<span class="car"></span>
-	<button type="button" data-go="3">2025–2026</button>
-	<button type="button" data-go="2">2023–2024</button>
-	<button type="button" data-go="1">2021–2022</button>
-	<button type="button" data-go="0">전체</button>
+<div class="lift" role="group" aria-label="층 이동">
+	<button type="button" data-go="3"><span>2025–2026</span></button>
+	<button type="button" data-go="2"><span>2023–2024</span></button>
+	<button type="button" data-go="1"><span>2021–2022</span></button>
+	<button type="button" data-go="0"><span>전체</span></button>
 </div>
 <button class="sun" type="button" aria-label="밤으로 보기" title="밤으로 보기">
 	<svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 0 1 9.4 4a.7.7 0 0 0-.9-.9 9.2 9.2 0 1 0 12.4 12.4.7.7 0 0 0-.9-.9z"/></svg>
@@ -67,7 +66,7 @@ addEventListener('error', () => document.documentElement.classList.remove('intro
 <script src="../about/me.js?ver=20261229_5"></script>
 <script src="room.js?ver=20261229_2"></script>
 <script src="../common/glow.js?ver=20261230_2"></script>
-<script src="main.js?ver=20261230_3"></script>
+<script src="main.js?ver=20261231"></script>
 <i id="ready"></i>
 </body>
 </html>

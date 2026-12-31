@@ -14,12 +14,8 @@ body.night{--ink:#fff;--bg:#2d2a63}
 .floor .desc{width:min(30em,34vw);margin-top:24px;font-size:clamp(16px,1.15vw,20px);line-height:1.7}
 .floor .num{display:block;padding-bottom:.3em;font-weight:700}
 
-/* 엘리베이터 */
-.lift{position:fixed;right:clamp(16px,3vw,48px);top:50%;z-index:10;display:grid;gap:0;transform:translateY(-50%)}
-.lift button{height:44px;padding:0 22px 0 0;border-right:2px solid color-mix(in srgb,var(--ink) 30%,transparent);font-size:14px;text-align:right;opacity:.65}
-.lift button:hover,.lift .on{opacity:1}
-.lift .on{font-weight:700}
-.lift .car{position:absolute;right:-5px;top:0;width:12px;height:26px;margin-top:9px;border-radius:2px;background:#ffc566}
+/* 층 이동 */
+.lift{position:fixed;right:clamp(16px,3vw,48px);top:50%;z-index:10;display:grid;transform:translateY(-50%)}
 
 /* 인트로 */
 .intro body{background:#0b0a1c}
@@ -31,12 +27,27 @@ body.night{--ink:#fff;--bg:#2d2a63}
 .skip:hover{opacity:1}
 
 @media (min-width:768px){
-	.lift{padding:4px 16px 4px 14px;border-radius:12px;background:#fff;color:#2b2558;--ink:#2b2558}
-	.lift .car{right:11px;top:4px}
+	/* 미니 건물: 줄 수는 작업 수에 맞춘다 */
+	.lift{--wall:#fff;--glass:#7fa9cf;--frame:#5e86ad;width:122px;color:#2b2558;filter:drop-shadow(0 8px 14px rgba(34,28,82,.26))}
+	.night .lift{--wall:#efecfb;--glass:#4c4488;--frame:#352e6b}
+	.lift::before{content:'';height:15px;margin:0 -7px;border-radius:5px;background:var(--wall);box-shadow:inset 0 -3px rgba(43,37,88,.12)}
+	.lift button{position:relative;font-size:14px;font-weight:600;line-height:1;text-align:center}
+	.lift span{display:block;margin:0 -4px;padding:7px 0 8px;border-radius:4px;background:var(--wall);transition:background .3s}
+	.lift button:not([data-go="0"])::after{content:'';display:block;height:calc(var(--rows) * 16px);background:linear-gradient(var(--frame) 2px,transparent 2px) 0 0/100% 16px,linear-gradient(90deg,var(--frame) 2px,transparent 2px) -1px 0/20.333px 100%,var(--glass);transition:background-color .35s}
+	.lift [data-go="3"]{--rows:1}
+	.lift [data-go="2"]{--rows:2}
+	.lift [data-go="1"]{--rows:4}
+	.lift button:hover{--glass:#ffdf9e;--frame:#e0a94f}
+	.lift .on,.lift:has([data-go="0"].on) button{--glass:#ffc04d;--frame:#dc9430}
+	.lift button:hover span{background:#ffeec9}
+	.lift .on span{background:#ffc566}
+	.lift [data-go="0"] span{padding:11px 0 12px;border-radius:0 0 6px 6px}
 }
 
 @media (min-width:768px) and (max-width:1279px){
 	.floor .tit{font-size:clamp(38px,4.7vw,60px)}
+	.lift{width:98px}
+	.lift button{font-size:13px}
 }
 
 @media (max-width:767px){
@@ -48,8 +59,7 @@ body.night{--ink:#fff;--bg:#2d2a63}
 	.cue{left:auto;right:24px;bottom:204px;flex-direction:column;gap:4px;text-align:center;transform:none}
 	.cue span{width:5em}
 	.lift{left:24px;right:24px;top:auto;bottom:72px;grid-auto-flow:column;justify-content:space-between;transform:none}
-	.lift button{order:1;height:40px;padding:0;border:0;font-size:13px}
-	.lift .on{box-shadow:inset 0 -2px #ffb03a}
+	.lift button{order:1;height:40px;font-size:13px;opacity:.65}
+	.lift .on{font-weight:700;opacity:1;box-shadow:inset 0 -2px #ffb03a}
 	.lift [data-go="0"]{order:0}
-	.lift .car{display:none}
 }
