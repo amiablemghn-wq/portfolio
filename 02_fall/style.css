@@ -9,7 +9,7 @@ body{background:#7cc4ff;color:#fff;font-family:'Gothic A1',sans-serif;font-weigh
 .intro,.outro{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 24px;text-align:center;pointer-events:none}
 .intro .tit{font-size:clamp(60px,12vw,220px)}
 .intro .desc,.outro .desc{margin-top:28px;font-size:clamp(16px,1.25vw,21px);line-height:1.7}
-.outro{opacity:0}
+.outro{align-items:flex-start;padding-left:clamp(24px,9vw,170px);text-align:left;opacity:0}
 .outro .tit{font-size:clamp(40px,5.4vw,100px)}
 .outro .desc{width:min(24em,86vw)}
 .outro .up{margin-top:32px;padding:15px 24px;border-radius:8px;background:#fff;color:#1b2130;font-size:16px;font-weight:700}
@@ -24,5 +24,8 @@ body{background:#7cc4ff;color:#fff;font-family:'Gothic A1',sans-serif;font-weigh
 
 @media (max-width:767px){
 	.cue{bottom:74px}
+	.outro{align-items:center;justify-content:flex-start;padding:84px 24px 0;text-align:center}
+	.outro .desc{margin-top:16px}
+	.outro .up{margin-top:18px}
 	.year{bottom:76px}
 }
